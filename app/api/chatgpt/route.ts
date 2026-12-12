@@ -1,4 +1,4 @@
-import { consume, LimitExceeded, limitRequest } from "@/lib/limits";
+import { reserveMonthlyAiCall, LimitExceeded, limitRequest } from "@/lib/limits";
 import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 
@@ -14,8 +14,7 @@ export const POST = async (request: Request) => {
   try {
     await limitRequest("ai", userId, 5, 25, 86400000);
     // Reserve a call before contacting the provider, including during concurrent requests.
-    const month = new Date().toISOString().slice(0, 7);
-    await consume(`ai:monthly:${month}`, 1000, 36500 * 86400000);
+    await reserveMonthlyAiCall();
     const response = await fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",
       headers: {
@@ -23,7 +22,7 @@ export const POST = async (request: Request) => {
         Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
       },
       body: JSON.stringify({
-        model: "gpt-3.5-turbo",
+        model: "gpt-4o-mini-2024-07-18",
         max_tokens: 512,
         messages: [
           {

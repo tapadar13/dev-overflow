@@ -13,22 +13,30 @@ const Counter = mongoose.models.RequestCounter || mongoose.model("RequestCounter
 
 export class LimitExceeded extends Error {}
 
-export async function consume(key: string, limit: number, windowMs: number) {
+async function reserve(key: string, limit: number, expiresAt: Date) {
   await connectToDatabase();
-  const window = Math.floor(Date.now() / windowMs);
-  const digest = createHash("sha256").update(key).digest("hex");
+  const _id = createHash("sha256").update(key).digest("hex");
+  const filter = { _id, count: { $lt: limit } };
   try {
-    await Counter.updateOne(
-      { _id: `${digest}:${window}`, count: { $lt: limit } },
-      { $inc: { count: 1 }, $setOnInsert: { expiresAt: new Date((window + 2) * windowMs) } },
-      { upsert: true }
-    );
+    await Counter.updateOne(filter, { $inc: { count: 1 }, $setOnInsert: { expiresAt } }, { upsert: true });
   } catch (error) {
-    if (error instanceof mongoose.mongo.MongoServerError && error.code === 11000) {
-      throw new LimitExceeded("Too many requests. Please try again later.");
-    }
-    throw error;
+    if (!(error instanceof mongoose.mongo.MongoServerError) || error.code !== 11000) throw error;
+    // Another instance may have initialized this window concurrently.
+    const retry = await Counter.updateOne(filter, { $inc: { count: 1 } });
+    if (!retry.modifiedCount) throw new LimitExceeded("Too many requests. Please try again later.");
   }
+}
+
+export async function reserveMonthlyAiCall(now = new Date()) {
+  const month = now.toISOString().slice(0, 7);
+  const reset = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
+  // Reserve one cent per bounded request against a $10 monthly budget.
+  await reserve(`ai:monthly:${month}`, 1000, reset);
+}
+
+async function consume(key: string, limit: number, windowMs: number) {
+  const window = Math.floor(Date.now() / windowMs);
+  await reserve(`${key}:${window}`, limit, new Date((window + 1) * windowMs));
 }
 
 export async function limitRequest(action: string, actor: string | null, perUser: number, perIp: number, windowMs = 60000) {
