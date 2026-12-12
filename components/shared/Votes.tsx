@@ -45,6 +45,12 @@ const Votes = ({
       .catch(console.error);
   }, [itemId, isSignedIn, router, type]);
 
+  const showActionError = () => toast({
+    title: "Action unavailable",
+    description: "Refresh the page or try again later.",
+    variant: "destructive",
+  });
+
   const handleSave = async () => {
     if (!isSignedIn)
       return toast({
@@ -130,7 +136,7 @@ const Votes = ({
             height={18}
             alt="upvote"
             className="cursor-pointer"
-            onClick={() => handleVote("upvote")}
+            onClick={() => handleVote("upvote").catch(showActionError)}
           />
 
           <div className="flex-center background-light700_dark400 min-w-[18px] rounded-sm p-1">
@@ -151,7 +157,7 @@ const Votes = ({
             height={18}
             alt="downvote"
             className="cursor-pointer"
-            onClick={() => handleVote("downvote")}
+            onClick={() => handleVote("downvote").catch(showActionError)}
           />
 
           <div className="flex-center background-light700_dark400 min-w-[18px] rounded-sm p-1">
