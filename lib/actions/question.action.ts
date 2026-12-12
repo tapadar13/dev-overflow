@@ -1,6 +1,7 @@
 "use server";
 
 import { searchPattern } from "@/lib/search-pattern";
+import { applyVote } from "../votes";
 import * as input from "../action-schemas";
 import { limitSearch } from "@/lib/search-limit";
 import { limitRequest } from "../limits";
@@ -72,93 +73,19 @@ export async function createQuestion(params: CreateQuestionParams) {
 }
 
 export async function upvoteQuestion(params: QuestionVoteParams) {
-  const { _id: userId } = await requireMongoUser();
-  await limitRequest("vote", String(userId), 30, 150);
-  try {
-
-    const { questionId, hasupVoted, hasdownVoted, path } = params;
-
-    let updateQuery = {};
-
-    if (hasupVoted) {
-      updateQuery = { $pull: { upvotes: userId } };
-    } else if (hasdownVoted) {
-      updateQuery = {
-        $pull: { downvotes: userId },
-        $addToSet: { upvotes: userId },
-      };
-    } else {
-      updateQuery = { $addToSet: { upvotes: userId } };
-    }
-
-    const question = await Question.findByIdAndUpdate(questionId, updateQuery, {
-      new: true,
-    });
-
-    if (!question) {
-      throw new Error("Question not found");
-    }
-
-    // Increment author's reputation by +1/-1 for upvoting/revoking an upvote to the question
-    await User.findByIdAndUpdate(userId, {
-      $inc: { reputation: hasupVoted ? -1 : 1 },
-    });
-
-    // Increment question author's reputation by +10/-10 for receiving an upvote/downvote to the question
-    await User.findByIdAndUpdate(question.author, {
-      $inc: { reputation: hasupVoted ? -10 : 10 },
-    });
-
-    revalidatePath(path);
-  } catch (error) {
-    console.error("Error upvoting question:", error);
-    throw error;
-  }
+  const { _id: actor } = await requireMongoUser();
+  await limitRequest("vote", String(actor), 30, 150);
+  const { questionId, path, remove } = input.questionVote.parse(params);
+  await applyVote("question", questionId, actor, "upvotes", remove);
+  revalidatePath(path);
 }
 
 export async function downvoteQuestion(params: QuestionVoteParams) {
-  const { _id: userId } = await requireMongoUser();
-  await limitRequest("vote", String(userId), 30, 150);
-  try {
-
-    const { questionId, hasupVoted, hasdownVoted, path } = params;
-
-    let updateQuery = {};
-
-    if (hasdownVoted) {
-      updateQuery = { $pull: { downvotes: userId } };
-    } else if (hasupVoted) {
-      updateQuery = {
-        $pull: { upvotes: userId },
-        $addToSet: { downvotes: userId },
-      };
-    } else {
-      updateQuery = { $addToSet: { downvotes: userId } };
-    }
-
-    const question = await Question.findByIdAndUpdate(questionId, updateQuery, {
-      new: true,
-    });
-
-    if (!question) {
-      throw new Error("Question not found");
-    }
-
-    // Decrement author's reputation by -1/+1 for downvoting/revoking downvote to a question
-    await User.findByIdAndUpdate(userId, {
-      $inc: { reputation: hasdownVoted ? +1 : -1 },
-    });
-
-    // Decrement question author's reputation by -2/+2 for receiving a downvote
-    await User.findByIdAndUpdate(question.author, {
-      $inc: { reputation: hasdownVoted ? +2 : -2 },
-    });
-
-    revalidatePath(path);
-  } catch (error) {
-    console.error("Error downvoting question:", error);
-    throw error;
-  }
+  const { _id: actor } = await requireMongoUser();
+  await limitRequest("vote", String(actor), 30, 150);
+  const { questionId, path, remove } = input.questionVote.parse(params);
+  await applyVote("question", questionId, actor, "downvotes", remove);
+  revalidatePath(path);
 }
 
 export async function deleteQuestion(params: DeleteQuestionParams) {

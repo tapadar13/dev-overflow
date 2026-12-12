@@ -77,15 +77,13 @@ const Votes = ({
       if (type === "Question") {
         await upvoteQuestion({
           questionId: JSON.parse(itemId),
-          hasupVoted,
-          hasdownVoted,
+          remove: hasupVoted,
           path: pathname,
         });
       } else if (type === "Answer") {
         await upvoteAnswer({
           answerId: JSON.parse(itemId),
-          hasupVoted,
-          hasdownVoted,
+          remove: hasupVoted,
           path: pathname,
         });
       }
@@ -100,15 +98,13 @@ const Votes = ({
       if (type === "Question") {
         await downvoteQuestion({
           questionId: JSON.parse(itemId),
-          hasupVoted,
-          hasdownVoted,
+          remove: hasdownVoted,
           path: pathname,
         });
       } else if (type === "Answer") {
         await downvoteAnswer({
           answerId: JSON.parse(itemId),
-          hasupVoted,
-          hasdownVoted,
+          remove: hasdownVoted,
           path: pathname,
         });
       }
