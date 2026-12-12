@@ -16,7 +16,7 @@ Stack Overflow-style Q&A site built in early 2024 as a portfolio project, now be
 - Live: https://dev-overflow-forum.vercel.app (Vercel project `dev-overflow-0iqr`)
 
 ## Stack
-Next.js 14.1.0 (App Router, server actions), MongoDB + Mongoose, Clerk v4 auth, TinyMCE editor, Tailwind, Zod, OpenAI gpt-3.5 (`app/api/chatgpt/route.ts`), RapidAPI JSearch for jobs. No tests, no CI.
+Next.js 15 (App Router, server actions), MongoDB + Mongoose, Clerk v6 auth, TinyMCE editor, Tailwind, Zod, OpenAI GPT-4o mini (`app/api/chatgpt/route.ts`), RapidAPI JSearch for jobs. No tests, no CI.
 Key places: server actions in `lib/actions/*`, models in `database/*`, middleware in `middleware.ts`, forms in `components/forms/*`, filters in `constants/filters.ts`.
 
 ## Product direction (decided)
@@ -29,9 +29,9 @@ AI features, in priority order:
 5. Spam triage
 
 ## Current state
-- Done: research, roadmap, UI mockups. **No code changes yet.** Local setup not done (`npm install`, `.env.local`).
+- Done: research, roadmap, UI mockups. Local dependencies installed. Phase 1 application changes implemented on the security branch. Local credentials and provider settings are deferred.
 - Live site returned 500 `MIDDLEWARE_INVOCATION_FAILED` because Clerk keys were missing on Vercel. Fix: add env vars in Vercel and redeploy (user handles this).
-- Next up: Phase 1. Tasks 1.1, 1.3 and 1.7 are the most urgent.
+- Phase 1 deployment verification pending: Clerk sign-in, TinyMCE with CSP in preview, provider budget enforcement and avatar host inventory.
 
 ## Env vars (`.env.local` locally, Vercel settings in production)
 `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `MONGODB_URL`, `NEXT_CLERK_WEBHOOK_SECRET` (Clerk webhook → `/api/webhook`), `NEXT_PUBLIC_SERVER_URL` (`http://localhost:3000` locally), `NEXT_PUBLIC_TINY_EDITOR_API_KEY`, `OPENAI_API_KEY`, `NEXT_PUBLIC_RAPID_API_KEY`.
@@ -58,17 +58,17 @@ Phases 1–2 are the minimum before real users. Phases 3–5 make it usable as a
 Done when: Nobody can act as another user, run up your AI bill, or inject code.
 
 - [x] **1.1 Server-side auth on every action.** Read the signed-in user from the Clerk session inside each server action. Stop trusting a user ID sent by the browser. (`lib/actions/*`)
-- [ ] **1.2 Ownership checks on edit and delete.** Only the author can edit or delete a question or answer (moderators come in Phase 4). (`question.action.ts, answer.action.ts`)
-- [ ] **1.3 Put the AI endpoint behind sign-in.** Take /api/chatgpt out of the ignored routes and check the session inside the route. (`middleware.ts, app/api/chatgpt/route.ts`)
-- [ ] **1.4 Rate-limit the AI feature.** Per-user daily quota, a per-IP limit, and a monthly spending cap set at the AI provider.
-- [ ] **1.5 Rate-limit everything that writes.** Posting, answering, voting, saving and search, per user and per IP.
-- [ ] **1.6 Validate input on the server.** Run the Zod schemas inside the server actions. Today they only run in the browser forms. (`lib/validations.ts`)
-- [ ] **1.7 Sanitize user HTML.** Clean post content when it is saved and again when it is rendered. (`components/shared/ParseHTML.tsx`)
-- [ ] **1.8 Escape user input in search and tag queries.** Fixes the error when someone creates a c++ tag and removes the slow-regex risk. (`question.action.ts, tag.action.ts, general.action.ts`)
-- [ ] **1.9 Block self-voting and fix reputation on vote changes.** A user cannot vote on their own post. Switching a vote reverses the earlier reputation change. (`question.action.ts, answer.action.ts`)
-- [ ] **1.10 Upgrade Next.js and Clerk.** Next 14.1.0 has a known middleware auth bypass, fixed in 14.2.25. Clerk v4 is no longer the current major version. (`package.json`)
-- [ ] **1.11 Restrict image sources.** The config allows images from any host. List only the hosts you use. (`next.config.mjs`)
-- [ ] **1.12 Add security headers.** Content security policy, frame and referrer headers. (`next.config.mjs`)
+- [x] **1.2 Ownership checks on edit and delete.** Only the author can edit or delete a question or answer (moderators come in Phase 4). (`question.action.ts, answer.action.ts`)
+- [x] **1.3 Put the AI endpoint behind sign-in.** Take /api/chatgpt out of the ignored routes and check the session inside the route. (`middleware.ts, app/api/chatgpt/route.ts`)
+- [ ] **1.4 Rate-limit the AI feature.** Per-user daily quota, a per-IP limit, and a monthly spending cap set at the AI provider. Application limits implemented. Provider-side cap pending account configuration.
+- [x] **1.5 Rate-limit everything that writes.** Posting, answering, voting, saving and search, per user and per IP.
+- [x] **1.6 Validate input on the server.** Run the Zod schemas inside the server actions. Today they only run in the browser forms. (`lib/validations.ts`)
+- [x] **1.7 Sanitize user HTML.** Clean post content when it is saved and again when it is rendered. (`components/shared/ParseHTML.tsx`)
+- [x] **1.8 Escape user input in search and tag queries.** Fixes the error when someone creates a c++ tag and removes the slow-regex risk. (`question.action.ts, tag.action.ts, general.action.ts`)
+- [x] **1.9 Block self-voting and fix reputation on vote changes.** A user cannot vote on their own post. Switching a vote reverses the earlier reputation change. (`question.action.ts, answer.action.ts`)
+- [x] **1.10 Upgrade Next.js and Clerk.** Next 14.1.0 has a known middleware auth bypass, fixed in 14.2.25. Clerk v4 is no longer the current major version. (`package.json`)
+- [x] **1.11 Restrict image sources.** The config allows images from any host. List only the hosts you use. (`next.config.mjs`)
+- [x] **1.12 Add security headers.** Content security policy, frame and referrer headers. (`next.config.mjs`)
 
 ### Phase 2: Data integrity
 Done when: Counts, sorting and reputation are always right, and deleting never destroys other people's work.
