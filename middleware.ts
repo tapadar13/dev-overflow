@@ -22,7 +22,7 @@ export default clerkMiddleware(async (auth, request) => {
       "base-uri": ["'self'"],
       "connect-src": ["https://*.tiny.cloud", "https://*.tinymce.com"],
       "style-src": ["https://*.tiny.cloud"],
-      "font-src": ["https://*.tiny.cloud"],
+      "font-src": ["'self'", "data:", "https://*.tiny.cloud"],
     },
   },
 });
