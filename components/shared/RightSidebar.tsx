@@ -1,8 +1,8 @@
 import Link from "next/link";
 import Image from "next/image";
 import RenderTag from "./RenderTag";
-import { getHotQuestions } from "@/lib/actions/question.action";
-import { getTopPopularTags } from "@/lib/actions/tag.action";
+import { getHotQuestions } from "@/lib/data/question";
+import { getTopPopularTags } from "@/lib/data/tag";
 
 const RightSidebar = async () => {
   const hotQuestions = await getHotQuestions();

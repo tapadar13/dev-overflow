@@ -6,7 +6,7 @@ import { HomePageFilters } from "@/constants/filters";
 import HomeFilters from "@/components/home/HomeFilters";
 import NoResult from "@/components/shared/NoResult";
 import QuestionCard from "@/components/cards/QuestionCard";
-import { getQuestions } from "@/lib/actions/question.action";
+import { getQuestions } from "@/lib/data/question";
 import { SearchParamsProps } from "@/types";
 import Pagination from "@/components/shared/Pagination";
 

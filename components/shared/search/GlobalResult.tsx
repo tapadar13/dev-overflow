@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { useAuth } from "@clerk/nextjs";
 
 import GlobalFilters from "./GlobalFilters";
 import { globalSearch } from "@/lib/actions/general.action";
@@ -11,6 +12,7 @@ import { ReloadIcon } from "@radix-ui/react-icons";
 
 const GlobalResult = () => {
   const searchParams = useSearchParams();
+  const { isLoaded, isSignedIn } = useAuth();
 
   const [result, setResult] = useState([]);
   const [isLoading, setLoading] = useState(true);
@@ -25,7 +27,6 @@ const GlobalResult = () => {
 
       try {
         const res = await globalSearch({
-          // @ts-ignore
           query: global,
           type,
         });
@@ -33,16 +34,26 @@ const GlobalResult = () => {
         setResult(JSON.parse(res));
       } catch (error) {
         console.error(error);
-        throw error;
       } finally {
         setLoading(false);
       }
     };
 
-    if (global) {
+    if (global && isSignedIn) {
       fetchResult();
     }
-  }, [global, type]);
+  }, [global, type, isSignedIn]);
+
+  if (!isLoaded) return null;
+  if (!isSignedIn) {
+    return (
+      <div className="absolute top-full z-10 mt-3 w-full rounded-xl bg-light-800 p-5 shadow-sm dark:bg-dark-400">
+        <Link href="/sign-in" className="text-dark400_light900">
+          Sign in to search across Dev Overflow
+        </Link>
+      </div>
+    );
+  }
 
   const renderLink = (type: string, id: string) => {
     switch (type) {

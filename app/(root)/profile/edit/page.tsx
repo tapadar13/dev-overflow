@@ -1,5 +1,5 @@
 import { auth } from "@clerk/nextjs";
-import { getUserById } from "@/lib/actions/user.action";
+import { getUserById } from "@/lib/data/user";
 import Profile from "@/components/forms/Profile";
 
 const Page = async () => {
@@ -12,7 +12,7 @@ const Page = async () => {
     <>
       <h1 className="h1-bold text-dark100_light900">Edit Profile</h1>
 
-      <Profile clerkId={userId} user={JSON.stringify(mongoUser)} />
+      <Profile user={JSON.stringify(mongoUser)} />
     </>
   );
 };

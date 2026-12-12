@@ -5,13 +5,14 @@ import ParseHTML from "../shared/ParseHTML";
 
 import { formatDate } from "@/lib/utils";
 import { AnswerFilters } from "@/constants/filters";
-import { getAnswers } from "@/lib/actions/answer.action";
+import { getAnswers } from "@/lib/data/answer";
 import Votes from "./Votes";
 import Pagination from "./Pagination";
 
 interface Props {
   questionId: string;
-  userId: string;
+  isSignedIn: boolean;
+  viewerId: string;
   totalAnswers: number;
   page?: string | undefined;
   filter?: string | undefined;
@@ -19,7 +20,8 @@ interface Props {
 
 const AllAnswers = async ({
   questionId,
-  userId,
+  viewerId,
+  isSignedIn,
   totalAnswers,
   page,
   filter,
@@ -68,11 +70,11 @@ const AllAnswers = async ({
                 <Votes
                   type="Answer"
                   itemId={JSON.stringify(answer._id)}
-                  userId={JSON.stringify(userId)}
+                  isSignedIn={isSignedIn}
                   upvotes={answer.upvotes.length}
-                  hasupVoted={answer.upvotes.includes(userId)}
+                  hasupVoted={answer.upvotes.includes(viewerId)}
                   downvotes={answer.downvotes.length}
-                  hasdownVoted={answer.downvotes.includes(userId)}
+                  hasdownVoted={answer.downvotes.includes(viewerId)}
                 />
               </div>
             </div>

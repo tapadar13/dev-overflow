@@ -6,14 +6,14 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 import { getJoinedDate } from "@/lib/utils";
-import { getUserInfo } from "@/lib/actions/user.action";
+import { getUserInfo } from "@/lib/data/user";
 
 import { URLProps } from "@/types";
 import ProfileLink from "@/components/shared/ProfileLink";
 import Stats from "@/components/shared/Stats";
 import QuestionsTab from "@/components/shared/QuestionsTab";
 import AnswersTab from "@/components/shared/AnswersTab";
-import { getTopInteractedTags } from "@/lib/actions/tag.action";
+import { getTopInteractedTags } from "@/lib/data/tag";
 import RenderTag from "@/components/shared/RenderTag";
 
 const Page = async ({ params, searchParams }: URLProps) => {

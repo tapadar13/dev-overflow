@@ -4,7 +4,7 @@ import Image from "next/image";
 
 import { Badge } from "../ui/badge";
 import RenderTag from "../shared/RenderTag";
-import { getTopInteractedTags } from "@/lib/actions/tag.action";
+import { getTopInteractedTags } from "@/lib/data/tag";
 
 interface Props {
   user: {

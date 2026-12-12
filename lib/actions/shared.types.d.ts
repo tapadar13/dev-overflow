@@ -1,10 +1,7 @@
-import { Schema } from "mongoose";
-
-import { IUser } from "@/mongodb";
+import type { IUser } from "@/database/user.model";
 
 export interface CreateAnswerParams {
   content: string;
-  author: string; // User ID
   question: string; // Question ID
   path: string;
 }
@@ -18,7 +15,6 @@ export interface GetAnswersParams {
 
 export interface AnswerVoteParams {
   answerId: string;
-  userId: string;
   hasupVoted: boolean;
   hasdownVoted: boolean;
   path: string;
@@ -35,7 +31,6 @@ export interface SearchParams {
 }
 
 export interface RecommendedParams {
-  userId: string;
   page?: number;
   pageSize?: number;
   searchQuery?: string;
@@ -43,7 +38,6 @@ export interface RecommendedParams {
 
 export interface ViewQuestionParams {
   questionId: string;
-  userId: string | undefined;
 }
 
 export interface JobFilterParams {
@@ -62,7 +56,6 @@ export interface CreateQuestionParams {
   title: string;
   content: string;
   tags: string[];
-  author: Schema.Types.ObjectId | IUser;
   path: string;
 }
 
@@ -72,7 +65,6 @@ export interface GetQuestionByIdParams {
 
 export interface QuestionVoteParams {
   questionId: string;
-  userId: string;
   hasupVoted: boolean;
   hasdownVoted: boolean;
   path: string;
@@ -135,13 +127,11 @@ export interface UpdateUserParams {
 }
 
 export interface ToggleSaveQuestionParams {
-  userId: string;
   questionId: string;
   path: string;
 }
 
 export interface GetSavedQuestionsParams {
-  clerkId: string;
   page?: number;
   pageSize?: number;
   filter?: string;
@@ -156,4 +146,9 @@ export interface GetUserStatsParams {
 
 export interface DeleteUserParams {
   clerkId: string;
+}
+
+export interface UpdateProfileParams {
+  updateData: Pick<IUser, "name" | "username" | "portfolioWebsite" | "location" | "bio">;
+  path: string;
 }

@@ -5,12 +5,12 @@ import { Metric } from "@/components/shared/Generic";
 import RenderTag from "@/components/shared/RenderTag";
 import ParseHTML from "@/components/shared/ParseHTML";
 import { formatNumber, getTimeStamp } from "@/lib/utils";
-import { getQuestionById } from "@/lib/actions/question.action";
+import { getQuestionById } from "@/lib/data/question";
 
 import { URLProps } from "@/types";
 import Answer from "@/components/forms/Answer";
 import { auth } from "@clerk/nextjs";
-import { getUserById } from "@/lib/actions/user.action";
+import { getUserById } from "@/lib/data/user";
 import AllAnswers from "@/components/shared/AllAnswers";
 import Votes from "@/components/shared/Votes";
 import { ITag } from "@/database/tag.model";
@@ -48,7 +48,7 @@ const Page = async ({ params, searchParams }: URLProps) => {
             <Votes
               type="Question"
               itemId={JSON.stringify(result._id)}
-              userId={JSON.stringify(mongoUser?._id)}
+              isSignedIn={Boolean(clerkId)}
               upvotes={result.upvotes.length}
               hasupVoted={result.upvotes.includes(mongoUser?._id)}
               downvotes={result.downvotes.length}
@@ -100,7 +100,8 @@ const Page = async ({ params, searchParams }: URLProps) => {
 
       <AllAnswers
         questionId={result._id}
-        userId={mongoUser?._id}
+        viewerId={mongoUser?._id}
+        isSignedIn={Boolean(clerkId)}
         totalAnswers={result.answers.length}
         page={searchParams?.page}
         filter={searchParams?.filter}
@@ -109,7 +110,7 @@ const Page = async ({ params, searchParams }: URLProps) => {
       <Answer
         question={result.content}
         questionId={JSON.stringify(result._id)}
-        authorId={JSON.stringify(mongoUser?._id)}
+        isSignedIn={Boolean(clerkId)}
       />
     </>
   );

@@ -1,15 +1,15 @@
 "use server";
 
-import { connectToDatabase } from "../mongoose";
+import { requireMongoUser } from "../session";
 import Question from "@/database/question.model";
 import Interaction from "@/database/interaction.model";
 import { ViewQuestionParams } from "./shared.types";
 
 export async function viewQuestion(params: ViewQuestionParams) {
-  try {
-    await connectToDatabase();
+  const { _id: userId } = await requireMongoUser();
 
-    const { questionId, userId } = params;
+  try {
+    const { questionId } = params;
 
     // Get the question and its tags
     const question = await Question.findById(questionId);
@@ -25,26 +25,24 @@ export async function viewQuestion(params: ViewQuestionParams) {
     });
 
     // Check if the user has already viewed the question
-    if (userId) {
-      const existingInteraction = await Interaction.findOne({
-        user: userId,
-        action: "view",
-        question: questionId,
-      });
+    const existingInteraction = await Interaction.findOne({
+      user: userId,
+      action: "view",
+      question: questionId,
+    });
 
-      if (existingInteraction) {
-        console.log("User has already viewed this question");
-        return;
-      }
-
-      // Create an Interaction record for the user's view action with all question tags
-      await Interaction.create({
-        user: userId,
-        action: "view",
-        question: questionId,
-        tags: question.tags,
-      });
+    if (existingInteraction) {
+      console.log("User has already viewed this question");
+      return;
     }
+
+    // Create an Interaction record for the user's view action with all question tags
+    await Interaction.create({
+      user: userId,
+      action: "view",
+      question: questionId,
+      tags: question.tags,
+    });
 
     console.log("Question view incremented successfully");
   } catch (error) {

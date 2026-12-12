@@ -1,7 +1,7 @@
 import QuestionCard from "../cards/QuestionCard";
 
 import { SearchParamsProps } from "@/types";
-import { getUserQuestions } from "@/lib/actions/user.action";
+import { getUserQuestions } from "@/lib/data/user";
 import Pagination from "./Pagination";
 
 export interface Props extends SearchParamsProps {

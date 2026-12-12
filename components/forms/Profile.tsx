@@ -17,16 +17,15 @@ import { Textarea } from "../ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ProfileSchema } from "@/lib/validations";
-import { updateUser } from "@/lib/actions/user.action";
+import { updateProfile } from "@/lib/actions/user.action";
 import { toast } from "../ui/use-toast";
 import { ReloadIcon } from "@radix-ui/react-icons";
 
 interface Params {
-  clerkId: string;
   user: string;
 }
 
-const Profile = ({ clerkId, user }: Params) => {
+const Profile = ({ user }: Params) => {
   const router = useRouter();
   const pathname = usePathname();
   const [submitting, setSubmitting] = useState(false);
@@ -47,8 +46,7 @@ const Profile = ({ clerkId, user }: Params) => {
   const handleUpdateProfile = async (values: z.infer<typeof ProfileSchema>) => {
     setSubmitting(true);
     try {
-      await updateUser({
-        clerkId,
+      await updateProfile({
         updateData: {
           name: values.name,
           username: values.username,

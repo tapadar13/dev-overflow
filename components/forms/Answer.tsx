@@ -25,10 +25,10 @@ import { toast } from "../ui/use-toast";
 interface Props {
   question: string;
   questionId: string;
-  authorId: string;
+  isSignedIn: boolean;
 }
 
-const Answer = ({ question, questionId, authorId }: Props) => {
+const Answer = ({ question, questionId, isSignedIn }: Props) => {
   const pathname = usePathname();
   const { mode } = useTheme();
   const editorRef = useRef(null);
@@ -43,7 +43,7 @@ const Answer = ({ question, questionId, authorId }: Props) => {
   });
 
   const handleCreateAnswer = async (values: z.infer<typeof AnswerSchema>) => {
-    if (!authorId)
+    if (!isSignedIn)
       return toast({
         title: "Please log in",
         description: "You must be logged in to post an Answer",
@@ -53,7 +53,6 @@ const Answer = ({ question, questionId, authorId }: Props) => {
     try {
       await createAnswer({
         content: values.answer,
-        author: JSON.parse(authorId),
         question: JSON.parse(questionId),
         path: pathname,
       });
@@ -79,7 +78,7 @@ const Answer = ({ question, questionId, authorId }: Props) => {
   };
 
   const generateAIAnswer = async () => {
-    if (!authorId)
+    if (!isSignedIn)
       return toast({
         title: "Please log in",
         description: "You must be logged in to generate an AI Answer",

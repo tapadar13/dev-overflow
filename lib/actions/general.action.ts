@@ -1,5 +1,6 @@
 "use server";
 
+import { requireClerkUserId } from "../session";
 import Tag from "@/database/tag.model";
 import User from "@/database/user.model";
 import Answer from "@/database/answer.model";
@@ -12,6 +13,7 @@ import { connectToDatabase } from "../mongoose";
 
 const SearchableTypes = ["question", "answer", "user", "tag"];
 export async function globalSearch(params: SearchParams) {
+  requireClerkUserId();
   try {
     await connectToDatabase();
 
@@ -87,10 +89,11 @@ export async function globalSearch(params: SearchParams) {
 }
 
 export async function getRecommendedQuestions(params: RecommendedParams) {
+  const userId = requireClerkUserId();
   try {
     await connectToDatabase();
 
-    const { userId, page = 1, pageSize = 20, searchQuery } = params;
+    const { page = 1, pageSize = 20, searchQuery } = params;
 
     // find user
     const user = await User.findOne({ clerkId: userId });

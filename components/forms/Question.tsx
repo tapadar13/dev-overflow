@@ -26,11 +26,10 @@ import { toast } from "../ui/use-toast";
 
 interface Props {
   type?: string;
-  mongoUserId: string;
   questionDetails?: string;
 }
 
-const Question = ({ type, questionDetails, mongoUserId }: Props) => {
+const Question = ({ type, questionDetails }: Props) => {
   const editorRef = useRef(null);
   const router = useRouter();
   const pathname = usePathname();
@@ -78,7 +77,6 @@ const Question = ({ type, questionDetails, mongoUserId }: Props) => {
           title: values.title,
           content: values.explanation,
           tags: values.tags,
-          author: JSON.parse(mongoUserId),
           path: pathname,
         });
 

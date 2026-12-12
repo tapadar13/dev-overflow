@@ -1,5 +1,5 @@
 import { SearchParamsProps } from "@/types";
-import { getUserAnswers } from "@/lib/actions/user.action";
+import { getUserAnswers } from "@/lib/data/user";
 import AnswerCard from "../cards/AnswerCard.";
 import Pagination from "./Pagination";
 

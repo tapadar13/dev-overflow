@@ -1,7 +1,7 @@
 import NoResult from "@/components/shared/NoResult";
 import QuestionCard from "@/components/cards/QuestionCard";
 import LocalSearchbar from "@/components/shared/search/LocalSearchbar";
-import { getQuestionsByTagId } from "@/lib/actions/tag.action";
+import { getQuestionsByTagId } from "@/lib/data/tag";
 import { URLProps } from "@/types";
 import Pagination from "@/components/shared/Pagination";
 

@@ -16,7 +16,7 @@ import { toast } from "../ui/use-toast";
 interface Params {
   type: string;
   itemId: string;
-  userId: string;
+  isSignedIn: boolean;
   upvotes: number;
   hasupVoted: boolean;
   downvotes: number;
@@ -27,7 +27,7 @@ interface Params {
 const Votes = ({
   type,
   itemId,
-  userId,
+  isSignedIn,
   upvotes,
   hasupVoted,
   downvotes,
@@ -38,23 +38,21 @@ const Votes = ({
   const router = useRouter();
 
   useEffect(() => {
-    viewQuestion({
-      questionId: JSON.parse(itemId),
-      userId: userId ? JSON.parse(userId) : undefined,
-    });
+    if (type !== "Question" || !isSignedIn) return;
 
-    router.refresh();
-  }, [itemId, userId, router]);
+    viewQuestion({ questionId: JSON.parse(itemId) })
+      .then(() => router.refresh())
+      .catch(console.error);
+  }, [itemId, isSignedIn, router, type]);
 
   const handleSave = async () => {
-    if (!userId)
+    if (!isSignedIn)
       return toast({
         title: "Please log in",
         description: "You must be logged in to perform this action",
       });
 
     await toggleSaveQuestion({
-      userId: JSON.parse(userId),
       questionId: JSON.parse(itemId),
       path: pathname,
     });
@@ -68,7 +66,7 @@ const Votes = ({
   };
 
   const handleVote = async (action: string) => {
-    if (!userId) {
+    if (!isSignedIn) {
       return toast({
         title: "Please log in",
         description: "You must be logged in to perform this action",
@@ -79,7 +77,6 @@ const Votes = ({
       if (type === "Question") {
         await upvoteQuestion({
           questionId: JSON.parse(itemId),
-          userId: JSON.parse(userId),
           hasupVoted,
           hasdownVoted,
           path: pathname,
@@ -87,7 +84,6 @@ const Votes = ({
       } else if (type === "Answer") {
         await upvoteAnswer({
           answerId: JSON.parse(itemId),
-          userId: JSON.parse(userId),
           hasupVoted,
           hasdownVoted,
           path: pathname,
@@ -104,7 +100,6 @@ const Votes = ({
       if (type === "Question") {
         await downvoteQuestion({
           questionId: JSON.parse(itemId),
-          userId: JSON.parse(userId),
           hasupVoted,
           hasdownVoted,
           path: pathname,
@@ -112,7 +107,6 @@ const Votes = ({
       } else if (type === "Answer") {
         await downvoteAnswer({
           answerId: JSON.parse(itemId),
-          userId: JSON.parse(userId),
           hasupVoted,
           hasdownVoted,
           path: pathname,

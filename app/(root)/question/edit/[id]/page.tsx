@@ -1,6 +1,5 @@
 import { auth } from "@clerk/nextjs";
-import { getUserById } from "@/lib/actions/user.action";
-import { getQuestionById } from "@/lib/actions/question.action";
+import { getQuestionById } from "@/lib/data/question";
 import { ParamsProps } from "@/types";
 import Question from "@/components/forms/Question";
 
@@ -8,7 +7,6 @@ const Page = async ({ params }: ParamsProps) => {
   const { userId } = auth();
   if (!userId) return null;
 
-  const mongoUser = await getUserById({ userId });
   const result = await getQuestionById({ questionId: params.id });
 
   if (userId !== result.author.clerkId) {
@@ -26,7 +24,6 @@ const Page = async ({ params }: ParamsProps) => {
       <div className="mt-9">
         <Question
           type="edit"
-          mongoUserId={JSON.stringify(mongoUser._id)}
           questionDetails={JSON.stringify(result)}
         />
       </div>

@@ -1,5 +1,6 @@
 "use server";
 
+import { requireClerkUserId, requireMongoUser } from "../session";
 import { connectToDatabase } from "../mongoose";
 import Question from "@/database/question.model";
 import User from "@/database/user.model";
@@ -8,8 +9,6 @@ import {
   CreateQuestionParams,
   DeleteQuestionParams,
   EditQuestionParams,
-  GetQuestionByIdParams,
-  GetQuestionsParams,
   QuestionVoteParams,
   RecommendedParams,
 } from "./shared.types";
@@ -18,95 +17,10 @@ import Answer from "@/database/answer.model";
 import Interaction from "@/database/interaction.model";
 import { FilterQuery } from "mongoose";
 
-export async function getQuestions(params: GetQuestionsParams) {
-  try {
-    await connectToDatabase();
-
-    const { searchQuery, filter, page = 1, pageSize = 10 } = params;
-
-    // Calculate the number of posts to skip based on the page number and page size.
-    const skipAmount = (page - 1) * pageSize;
-
-    const query: FilterQuery<typeof Question> = {};
-
-    if (searchQuery) {
-      query.$or = [
-        { title: { $regex: new RegExp(searchQuery, "i") } },
-        { content: { $regex: new RegExp(searchQuery, "i") } },
-      ];
-    }
-
-    let sortOptions = {};
-
-    switch (filter) {
-      case "newest":
-        sortOptions = { createdAt: -1 };
-        break;
-
-      case "frequent":
-        sortOptions = { views: -1 };
-        break;
-
-      case "unanswered":
-        query.answers = { $size: 0 };
-        break;
-
-      default:
-        break;
-    }
-
-    const totalQuestions = await Question.countDocuments(query);
-
-    const questions = await Question.find(query)
-      .populate({
-        path: "tags",
-        model: Tag,
-      })
-      .populate({
-        path: "author",
-        model: User,
-      })
-      .skip(skipAmount)
-      .limit(pageSize)
-      .sort(sortOptions);
-
-    const isNext = totalQuestions > skipAmount + questions.length;
-
-    return { questions, isNext };
-  } catch (error) {
-    console.error("Error fetching questions:", error);
-    throw error;
-  }
-}
-
-export async function getQuestionById(params: GetQuestionByIdParams) {
-  try {
-    await connectToDatabase();
-
-    const { questionId } = params;
-    const question = await Question.findById(questionId)
-      .populate({
-        path: "tags",
-        model: Tag,
-        select: "_id name",
-      })
-      .populate({
-        path: "author",
-        model: User,
-        select: "_id clerkId name picture",
-      });
-
-    return question;
-  } catch (error) {
-    console.error("Error fetching question by ID:", error);
-    throw error;
-  }
-}
-
 export async function createQuestion(params: CreateQuestionParams) {
+  const { _id: author } = await requireMongoUser();
   try {
-    await connectToDatabase();
-    const { title, content, tags, author, path } = params;
+    const { title, content, tags, path } = params;
 
     // Create the question
     const question = await Question.create({
@@ -152,10 +66,10 @@ export async function createQuestion(params: CreateQuestionParams) {
 }
 
 export async function upvoteQuestion(params: QuestionVoteParams) {
+  const { _id: userId } = await requireMongoUser();
   try {
-    await connectToDatabase();
 
-    const { questionId, userId, hasupVoted, hasdownVoted, path } = params;
+    const { questionId, hasupVoted, hasdownVoted, path } = params;
 
     let updateQuery = {};
 
@@ -196,10 +110,10 @@ export async function upvoteQuestion(params: QuestionVoteParams) {
 }
 
 export async function downvoteQuestion(params: QuestionVoteParams) {
+  const { _id: userId } = await requireMongoUser();
   try {
-    await connectToDatabase();
 
-    const { questionId, userId, hasupVoted, hasdownVoted, path } = params;
+    const { questionId, hasupVoted, hasdownVoted, path } = params;
 
     let updateQuery = {};
 
@@ -240,6 +154,7 @@ export async function downvoteQuestion(params: QuestionVoteParams) {
 }
 
 export async function deleteQuestion(params: DeleteQuestionParams) {
+  requireClerkUserId();
   try {
     await connectToDatabase();
 
@@ -268,6 +183,7 @@ export async function deleteQuestion(params: DeleteQuestionParams) {
 }
 
 export async function editQuestion(params: EditQuestionParams) {
+  requireClerkUserId();
   try {
     await connectToDatabase();
 
@@ -292,27 +208,12 @@ export async function editQuestion(params: EditQuestionParams) {
   }
 }
 
-export async function getHotQuestions() {
-  try {
-    await connectToDatabase();
-
-    // Find top hot questions based on views and upvotes
-    const hotQuestions = await Question.find({})
-      .sort({ views: -1, upvotes: -1 }) // Sort by views in descending order, then upvotes in descending order
-      .limit(5);
-
-    return hotQuestions;
-  } catch (error) {
-    console.error("Error fetching hot questions:", error);
-    throw error;
-  }
-}
-
 export async function getRecommendedQuestions(params: RecommendedParams) {
+  const userId = requireClerkUserId();
   try {
     await connectToDatabase();
 
-    const { userId, page = 1, pageSize = 20, searchQuery } = params;
+    const { page = 1, pageSize = 20, searchQuery } = params;
 
     // find user
     const user = await User.findOne({ clerkId: userId });
