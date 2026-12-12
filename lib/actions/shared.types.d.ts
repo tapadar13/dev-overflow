@@ -15,8 +15,7 @@ export interface GetAnswersParams {
 
 export interface AnswerVoteParams {
   answerId: string;
-  hasupVoted: boolean;
-  hasdownVoted: boolean;
+  remove: boolean;
   path: string;
 }
 
@@ -65,8 +64,7 @@ export interface GetQuestionByIdParams {
 
 export interface QuestionVoteParams {
   questionId: string;
-  hasupVoted: boolean;
-  hasdownVoted: boolean;
+  remove: boolean;
   path: string;
 }
 

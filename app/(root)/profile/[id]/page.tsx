@@ -1,6 +1,8 @@
+import { avatarSource } from "@/lib/images";
 import Link from "next/link";
 import Image from "next/image";
-import { auth, SignedIn } from "@clerk/nextjs";
+import { SignedIn } from "@clerk/nextjs";
+import { auth } from "@clerk/nextjs/server";
 
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -16,8 +18,10 @@ import AnswersTab from "@/components/shared/AnswersTab";
 import { getTopInteractedTags } from "@/lib/data/tag";
 import RenderTag from "@/components/shared/RenderTag";
 
-const Page = async ({ params, searchParams }: URLProps) => {
-  const { userId: clerkId } = auth();
+const Page = async (props: URLProps) => {
+  const params = await props.params;
+  const searchParams = await props.searchParams;
+  const { userId: clerkId } = await auth();
 
   const userInfo = await getUserInfo({ userId: params.id });
   if (!userInfo.user) return null;
@@ -32,7 +36,7 @@ const Page = async ({ params, searchParams }: URLProps) => {
       <div className="flex flex-col-reverse items-start justify-between sm:flex-row">
         <div className="flex flex-col items-start gap-4 lg:flex-row">
           <Image
-            src={userInfo.user.picture}
+            src={avatarSource(userInfo.user.picture)}
             alt="user avatar"
             width={140}
             height={140}

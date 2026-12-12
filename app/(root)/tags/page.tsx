@@ -12,7 +12,8 @@ export const metadata: Metadata = {
   title: "Tags | Dev Overflow",
 };
 
-const Page = async ({ searchParams }: SearchParamsProps) => {
+const Page = async (props: SearchParamsProps) => {
+  const searchParams = await props.searchParams;
   const result = await getAllTags({
     searchQuery: searchParams.q,
     filter: searchParams.filter,

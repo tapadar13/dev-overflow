@@ -1,4 +1,7 @@
+import { searchPattern } from "@/lib/search-pattern";
+import { limitSearch } from "@/lib/search-limit";
 import "server-only";
+import { listing } from "@/lib/action-schemas";
 
 import User from "@/database/user.model";
 import Tag from "@/database/tag.model";
@@ -35,7 +38,8 @@ export async function getAllUsers(params: GetAllUsersParams) {
   try {
     await connectToDatabase();
 
-    const { searchQuery, filter, page = 1, pageSize = 10 } = params;
+    const { searchQuery, filter, page = 1, pageSize = 10 } = listing.parse(params);
+    if (searchQuery) await limitSearch();
 
     // Calculate the number of posts to skip based on the page number and page size.
     const skipAmount = (page - 1) * pageSize;
@@ -44,8 +48,8 @@ export async function getAllUsers(params: GetAllUsersParams) {
 
     if (searchQuery) {
       query.$or = [
-        { name: { $regex: new RegExp(searchQuery, "i") } },
-        { username: { $regex: new RegExp(searchQuery, "i") } },
+        { name: { $regex: new RegExp(searchPattern(searchQuery), "i") } },
+        { username: { $regex: new RegExp(searchPattern(searchQuery), "i") } },
       ];
     }
 
@@ -286,7 +290,8 @@ export async function getUserInfo(params: GetUserByIdParams) {
 export async function getUserQuestions(params: GetUserStatsParams) {
   try {
     await connectToDatabase();
-    const { userId, page = 1, pageSize = 10 } = params;
+    const { userId } = params;
+    const { page = 1, pageSize = 10 } = listing.parse(params);
 
     const skipAmount = (page - 1) * pageSize;
 
@@ -311,7 +316,8 @@ export async function getUserQuestions(params: GetUserStatsParams) {
 export async function getUserAnswers(params: GetUserStatsParams) {
   try {
     await connectToDatabase();
-    const { userId, page = 1, pageSize = 10 } = params;
+    const { userId } = params;
+    const { page = 1, pageSize = 10 } = listing.parse(params);
 
     const skipAmount = (page - 1) * pageSize;
 

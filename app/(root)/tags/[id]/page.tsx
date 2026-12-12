@@ -5,7 +5,9 @@ import { getQuestionsByTagId } from "@/lib/data/tag";
 import { URLProps } from "@/types";
 import Pagination from "@/components/shared/Pagination";
 
-export default async function Page({ params, searchParams }: URLProps) {
+export default async function Page(props: URLProps) {
+  const params = await props.params;
+  const searchParams = await props.searchParams;
   const result = await getQuestionsByTagId({
     tagId: params.id,
     page: searchParams.page ? +searchParams.page : 1,

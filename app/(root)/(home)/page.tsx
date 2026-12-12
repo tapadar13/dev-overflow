@@ -10,7 +10,8 @@ import { getQuestions } from "@/lib/data/question";
 import { SearchParamsProps } from "@/types";
 import Pagination from "@/components/shared/Pagination";
 
-async function Home({ searchParams }: SearchParamsProps) {
+async function Home(props: SearchParamsProps) {
+  const searchParams = await props.searchParams;
   const result = await getQuestions({
     searchQuery: searchParams.q,
     filter: searchParams.filter,

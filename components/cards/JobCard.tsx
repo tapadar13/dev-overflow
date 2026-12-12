@@ -38,8 +38,6 @@ const JobLocation = ({
 
 const JobCard = ({ job }: { job: Job }) => {
   const {
-    employer_logo,
-    employer_website,
     job_employment_type,
     job_title,
     job_description,
@@ -60,19 +58,6 @@ const JobCard = ({ job }: { job: Job }) => {
       </div>
 
       <div className="flex items-center gap-6">
-        {employer_logo ? (
-          <Link
-            href={employer_website ?? "/jobs"}
-            className="background-light800_dark400 relative size-16 rounded-xl"
-          >
-            <Image
-              src={employer_logo}
-              alt="company logo"
-              fill
-              className="size-full object-contain p-2"
-            />
-          </Link>
-        ) : (
           <Image
             src="/assets/images/site-logo.svg"
             alt="default site logo"
@@ -80,7 +65,6 @@ const JobCard = ({ job }: { job: Job }) => {
             height={64}
             className="rounded-[10px]"
           />
-        )}
       </div>
 
       <div className="w-full">

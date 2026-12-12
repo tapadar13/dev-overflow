@@ -1,3 +1,4 @@
+import { avatarSource } from "@/lib/images";
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -29,7 +30,7 @@ const UserCard = async ({ user }: Props) => {
         className="background-light900_dark200 light-border flex w-full flex-col items-center justify-center rounded-2xl border p-8 "
       >
         <Image
-          src={user.picture}
+          src={avatarSource(user.picture)}
           alt="user"
           width={100}
           height={100}

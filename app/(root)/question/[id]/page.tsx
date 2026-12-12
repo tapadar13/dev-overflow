@@ -1,3 +1,4 @@
+import { avatarSource } from "@/lib/images";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -9,14 +10,16 @@ import { getQuestionById } from "@/lib/data/question";
 
 import { URLProps } from "@/types";
 import Answer from "@/components/forms/Answer";
-import { auth } from "@clerk/nextjs";
+import { auth } from "@clerk/nextjs/server";
 import { getUserById } from "@/lib/data/user";
 import AllAnswers from "@/components/shared/AllAnswers";
 import Votes from "@/components/shared/Votes";
 import { ITag } from "@/database/tag.model";
 
-const Page = async ({ params, searchParams }: URLProps) => {
-  const { userId: clerkId } = auth();
+const Page = async (props: URLProps) => {
+  const params = await props.params;
+  const searchParams = await props.searchParams;
+  const { userId: clerkId } = await auth();
 
   let mongoUser;
   if (clerkId) {
@@ -34,7 +37,7 @@ const Page = async ({ params, searchParams }: URLProps) => {
             className="flex items-center justify-start gap-1"
           >
             <Image
-              src={result.author.picture}
+              src={avatarSource(result.author.picture)}
               className="rounded-full"
               width={22}
               height={22}

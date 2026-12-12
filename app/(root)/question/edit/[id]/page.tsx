@@ -1,10 +1,12 @@
-import { auth } from "@clerk/nextjs";
+import { auth } from "@clerk/nextjs/server";
 import { getQuestionById } from "@/lib/data/question";
 import { ParamsProps } from "@/types";
+import { cleanPost } from "@/lib/post-html";
 import Question from "@/components/forms/Question";
 
-const Page = async ({ params }: ParamsProps) => {
-  const { userId } = auth();
+const Page = async (props: ParamsProps) => {
+  const params = await props.params;
+  const { userId } = await auth();
   if (!userId) return null;
 
   const result = await getQuestionById({ questionId: params.id });
@@ -24,7 +26,7 @@ const Page = async ({ params }: ParamsProps) => {
       <div className="mt-9">
         <Question
           type="edit"
-          questionDetails={JSON.stringify(result)}
+          questionDetails={JSON.stringify({ title: result.title, tags: result.tags, content: cleanPost(result.content), _id: result._id })}
         />
       </div>
     </>

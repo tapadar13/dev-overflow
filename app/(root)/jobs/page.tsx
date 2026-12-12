@@ -11,14 +11,15 @@ import {
 import { Job } from "@/types";
 
 interface Props {
-  searchParams: {
+  searchParams: Promise<{
     q: string;
     location: string;
     page: string;
-  };
+  }>;
 }
 
-const Page = async ({ searchParams }: Props) => {
+const Page = async (props: Props) => {
+  const searchParams = await props.searchParams;
   const userLocation = await fetchLocation();
 
   const jobs =

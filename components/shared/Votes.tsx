@@ -45,6 +45,12 @@ const Votes = ({
       .catch(console.error);
   }, [itemId, isSignedIn, router, type]);
 
+  const showActionError = () => toast({
+    title: "Action unavailable",
+    description: "Refresh the page or try again later.",
+    variant: "destructive",
+  });
+
   const handleSave = async () => {
     if (!isSignedIn)
       return toast({
@@ -77,15 +83,13 @@ const Votes = ({
       if (type === "Question") {
         await upvoteQuestion({
           questionId: JSON.parse(itemId),
-          hasupVoted,
-          hasdownVoted,
+          remove: hasupVoted,
           path: pathname,
         });
       } else if (type === "Answer") {
         await upvoteAnswer({
           answerId: JSON.parse(itemId),
-          hasupVoted,
-          hasdownVoted,
+          remove: hasupVoted,
           path: pathname,
         });
       }
@@ -100,15 +104,13 @@ const Votes = ({
       if (type === "Question") {
         await downvoteQuestion({
           questionId: JSON.parse(itemId),
-          hasupVoted,
-          hasdownVoted,
+          remove: hasdownVoted,
           path: pathname,
         });
       } else if (type === "Answer") {
         await downvoteAnswer({
           answerId: JSON.parse(itemId),
-          hasupVoted,
-          hasdownVoted,
+          remove: hasdownVoted,
           path: pathname,
         });
       }
@@ -134,7 +136,7 @@ const Votes = ({
             height={18}
             alt="upvote"
             className="cursor-pointer"
-            onClick={() => handleVote("upvote")}
+            onClick={() => handleVote("upvote").catch(showActionError)}
           />
 
           <div className="flex-center background-light700_dark400 min-w-[18px] rounded-sm p-1">
@@ -155,7 +157,7 @@ const Votes = ({
             height={18}
             alt="downvote"
             className="cursor-pointer"
-            onClick={() => handleVote("downvote")}
+            onClick={() => handleVote("downvote").catch(showActionError)}
           />
 
           <div className="flex-center background-light700_dark400 min-w-[18px] rounded-sm p-1">

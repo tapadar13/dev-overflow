@@ -1,8 +1,11 @@
 "use server";
 
-import { requireClerkUserId, requireMongoUser } from "../session";
+import { applyVote } from "../votes";
+import * as input from "../action-schemas";
+import { limitRequest } from "../limits";
+
+import { requireMongoUser } from "../session";
 import { revalidatePath } from "next/cache";
-import { connectToDatabase } from "../mongoose";
 import { AnswerVoteParams, CreateAnswerParams, DeleteAnswerParams } from "./shared.types";
 import Answer from "@/database/answer.model";
 import Question from "@/database/question.model";
@@ -11,8 +14,9 @@ import User from "@/database/user.model";
 
 export async function createAnswer(params: CreateAnswerParams) {
   const { _id: author } = await requireMongoUser();
+  await limitRequest("createAnswer", String(author), 10, 50);
   try {
-    const { content, question, path } = params;
+    const { content, question, path } = input.createAnswer.parse(params);
 
     // Create the answer
     const newAnswer = await Answer.create({
@@ -50,109 +54,33 @@ export async function createAnswer(params: CreateAnswerParams) {
 }
 
 export async function upvoteAnswer(params: AnswerVoteParams) {
-  const { _id: userId } = await requireMongoUser();
-  try {
-
-    const { answerId, hasupVoted, hasdownVoted, path } = params;
-
-    let updateQuery = {};
-
-    if (hasupVoted) {
-      updateQuery = { $pull: { upvotes: userId } };
-    } else if (hasdownVoted) {
-      updateQuery = {
-        $pull: { downvotes: userId },
-        $addToSet: { upvotes: userId },
-      };
-    } else {
-      updateQuery = { $addToSet: { upvotes: userId } };
-    }
-
-    const answer = await Answer.findByIdAndUpdate(answerId, updateQuery, {
-      new: true,
-    });
-
-    if (!answer) {
-      throw new Error("Answer not found");
-    }
-
-    // Increment author's reputation by +2/-2 for upvoting/revoking an upvote to the answer
-    await User.findByIdAndUpdate(userId, {
-      $inc: { reputation: hasupVoted ? -2 : 2 },
-    });
-
-    // Increment answer author's reputation by +10/-10 for receiving an upvote/downvote to the answer
-    await User.findByIdAndUpdate(answer.author, {
-      $inc: { reputation: hasupVoted ? -10 : 10 },
-    });
-
-    revalidatePath(path);
-  } catch (error) {
-    console.error("Error upvoting answer:", error);
-    throw error;
-  }
+  const { _id: actor } = await requireMongoUser();
+  await limitRequest("vote", String(actor), 30, 150);
+  const { answerId, path, remove } = input.answerVote.parse(params);
+  await applyVote("answer", answerId, actor, "upvotes", remove);
+  revalidatePath(path);
 }
 
 export async function downvoteAnswer(params: AnswerVoteParams) {
-  const { _id: userId } = await requireMongoUser();
-  try {
-
-    const { answerId, hasupVoted, hasdownVoted, path } = params;
-
-    let updateQuery = {};
-
-    if (hasdownVoted) {
-      updateQuery = { $pull: { downvotes: userId } };
-    } else if (hasupVoted) {
-      updateQuery = {
-        $pull: { upvotes: userId },
-        $addToSet: { downvotes: userId },
-      };
-    } else {
-      updateQuery = { $addToSet: { downvotes: userId } };
-    }
-
-    const answer = await Answer.findByIdAndUpdate(answerId, updateQuery, {
-      new: true,
-    });
-
-    if (!answer) {
-      throw new Error("Answer not found");
-    }
-
-    // Decrement author's reputation by -2/+2 for downvoting/revoking downvote to the answer
-    await User.findByIdAndUpdate(userId, {
-      $inc: { reputation: hasdownVoted ? +2 : -2 },
-    });
-
-    // Decrement answer author's reputation by -2/+2 for receiving a downvote to an answer
-    await User.findByIdAndUpdate(answer.author, {
-      $inc: { reputation: hasdownVoted ? +2 : -2 },
-    });
-
-    revalidatePath(path);
-  } catch (error) {
-    console.error("Error downvoting answer:", error);
-    throw error;
-  }
+  const { _id: actor } = await requireMongoUser();
+  await limitRequest("vote", String(actor), 30, 150);
+  const { answerId, path, remove } = input.answerVote.parse(params);
+  await applyVote("answer", answerId, actor, "downvotes", remove);
+  revalidatePath(path);
 }
 
 export async function deleteAnswer(params: DeleteAnswerParams) {
-  requireClerkUserId();
+  const { _id: author } = await requireMongoUser();
+  await limitRequest("deleteAnswer", String(author), 10, 50);
   try {
-    await connectToDatabase();
-
-    const { answerId, path } = params;
+    const { answerId, path } = input.answerTarget.parse(params);
 
     // Find the answer to be deleted
-    const answer = await Answer.findById(answerId);
+    const answer = await Answer.findOneAndDelete({ _id: answerId, author });
 
     if (!answer) {
       throw new Error("Answer not found");
     }
-
-    // Delete the answer
-    await Answer.deleteOne({ _id: answerId });
 
     // Remove the answer reference from its question
     await Question.updateMany(

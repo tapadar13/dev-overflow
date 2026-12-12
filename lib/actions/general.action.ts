@@ -1,5 +1,10 @@
 "use server";
 
+import { searchPattern } from "@/lib/search-pattern";
+import * as input from "../action-schemas";
+import { limitSearch } from "@/lib/search-limit";
+import { limitRequest } from "../limits";
+
 import { requireClerkUserId } from "../session";
 import Tag from "@/database/tag.model";
 import User from "@/database/user.model";
@@ -13,12 +18,13 @@ import { connectToDatabase } from "../mongoose";
 
 const SearchableTypes = ["question", "answer", "user", "tag"];
 export async function globalSearch(params: SearchParams) {
-  requireClerkUserId();
+  const actor = await requireClerkUserId();
+  await limitRequest("globalSearch", actor, 10, 50);
   try {
     await connectToDatabase();
 
-    const { query, type } = params;
-    const regexQuery = { $regex: query, $options: "i" };
+    const { query, type } = input.search.parse(params);
+    const regexQuery = { $regex: searchPattern(query), $options: "i" };
 
     let results = [];
 
@@ -89,11 +95,12 @@ export async function globalSearch(params: SearchParams) {
 }
 
 export async function getRecommendedQuestions(params: RecommendedParams) {
-  const userId = requireClerkUserId();
+  const userId = await requireClerkUserId();
   try {
     await connectToDatabase();
 
-    const { page = 1, pageSize = 20, searchQuery } = params;
+    const { page = 1, pageSize = 20, searchQuery } = input.listing.parse(params);
+    if (searchQuery) await limitSearch();
 
     // find user
     const user = await User.findOne({ clerkId: userId });
@@ -131,8 +138,8 @@ export async function getRecommendedQuestions(params: RecommendedParams) {
 
     if (searchQuery) {
       query.$or = [
-        { title: { $regex: searchQuery, $options: "i" } },
-        { content: { $regex: searchQuery, $options: "i" } },
+        { title: { $regex: searchPattern(searchQuery), $options: "i" } },
+        { content: { $regex: searchPattern(searchQuery), $options: "i" } },
       ];
     }
 

@@ -1,5 +1,11 @@
 "use server";
 
+import { searchPattern } from "@/lib/search-pattern";
+import { applyVote } from "../votes";
+import * as input from "../action-schemas";
+import { limitSearch } from "@/lib/search-limit";
+import { limitRequest } from "../limits";
+
 import { requireClerkUserId, requireMongoUser } from "../session";
 import { connectToDatabase } from "../mongoose";
 import Question from "@/database/question.model";
@@ -19,8 +25,9 @@ import { FilterQuery } from "mongoose";
 
 export async function createQuestion(params: CreateQuestionParams) {
   const { _id: author } = await requireMongoUser();
+  await limitRequest("createQuestion", String(author), 10, 50);
   try {
-    const { title, content, tags, path } = params;
+    const { title, content, tags, path } = input.createQuestion.parse(params);
 
     // Create the question
     const question = await Question.create({
@@ -34,7 +41,7 @@ export async function createQuestion(params: CreateQuestionParams) {
     // Create or retrieve tag documents
     for (const tag of tags) {
       const existingTag = await Tag.findOneAndUpdate(
-        { name: { $regex: new RegExp(`^${tag}$`, "i") } },
+        { name: { $regex: new RegExp(`^${searchPattern(tag)}$`, "i") } },
         { $setOnInsert: { name: tag }, $push: { questions: question._id } },
         { upsert: true, new: true }
       );
@@ -66,102 +73,30 @@ export async function createQuestion(params: CreateQuestionParams) {
 }
 
 export async function upvoteQuestion(params: QuestionVoteParams) {
-  const { _id: userId } = await requireMongoUser();
-  try {
-
-    const { questionId, hasupVoted, hasdownVoted, path } = params;
-
-    let updateQuery = {};
-
-    if (hasupVoted) {
-      updateQuery = { $pull: { upvotes: userId } };
-    } else if (hasdownVoted) {
-      updateQuery = {
-        $pull: { downvotes: userId },
-        $addToSet: { upvotes: userId },
-      };
-    } else {
-      updateQuery = { $addToSet: { upvotes: userId } };
-    }
-
-    const question = await Question.findByIdAndUpdate(questionId, updateQuery, {
-      new: true,
-    });
-
-    if (!question) {
-      throw new Error("Question not found");
-    }
-
-    // Increment author's reputation by +1/-1 for upvoting/revoking an upvote to the question
-    await User.findByIdAndUpdate(userId, {
-      $inc: { reputation: hasupVoted ? -1 : 1 },
-    });
-
-    // Increment question author's reputation by +10/-10 for receiving an upvote/downvote to the question
-    await User.findByIdAndUpdate(question.author, {
-      $inc: { reputation: hasupVoted ? -10 : 10 },
-    });
-
-    revalidatePath(path);
-  } catch (error) {
-    console.error("Error upvoting question:", error);
-    throw error;
-  }
+  const { _id: actor } = await requireMongoUser();
+  await limitRequest("vote", String(actor), 30, 150);
+  const { questionId, path, remove } = input.questionVote.parse(params);
+  await applyVote("question", questionId, actor, "upvotes", remove);
+  revalidatePath(path);
 }
 
 export async function downvoteQuestion(params: QuestionVoteParams) {
-  const { _id: userId } = await requireMongoUser();
-  try {
-
-    const { questionId, hasupVoted, hasdownVoted, path } = params;
-
-    let updateQuery = {};
-
-    if (hasdownVoted) {
-      updateQuery = { $pull: { downvotes: userId } };
-    } else if (hasupVoted) {
-      updateQuery = {
-        $pull: { upvotes: userId },
-        $addToSet: { downvotes: userId },
-      };
-    } else {
-      updateQuery = { $addToSet: { downvotes: userId } };
-    }
-
-    const question = await Question.findByIdAndUpdate(questionId, updateQuery, {
-      new: true,
-    });
-
-    if (!question) {
-      throw new Error("Question not found");
-    }
-
-    // Decrement author's reputation by -1/+1 for downvoting/revoking downvote to a question
-    await User.findByIdAndUpdate(userId, {
-      $inc: { reputation: hasdownVoted ? +1 : -1 },
-    });
-
-    // Decrement question author's reputation by -2/+2 for receiving a downvote
-    await User.findByIdAndUpdate(question.author, {
-      $inc: { reputation: hasdownVoted ? +2 : -2 },
-    });
-
-    revalidatePath(path);
-  } catch (error) {
-    console.error("Error downvoting question:", error);
-    throw error;
-  }
+  const { _id: actor } = await requireMongoUser();
+  await limitRequest("vote", String(actor), 30, 150);
+  const { questionId, path, remove } = input.questionVote.parse(params);
+  await applyVote("question", questionId, actor, "downvotes", remove);
+  revalidatePath(path);
 }
 
 export async function deleteQuestion(params: DeleteQuestionParams) {
-  requireClerkUserId();
+  const { _id: author } = await requireMongoUser();
+  await limitRequest("deleteQuestion", String(author), 10, 50);
   try {
-    await connectToDatabase();
-
-    const { questionId, path } = params;
+    const { questionId, path } = input.questionTarget.parse(params);
 
     // Delete the question
-    await Question.deleteOne({ _id: questionId });
+    const result = await Question.deleteOne({ _id: questionId, author });
+    if (!result.deletedCount) throw new Error("Question unavailable");
 
     // Delete all answers associated with the question
     await Answer.deleteMany({ question: questionId });
@@ -183,23 +118,13 @@ export async function deleteQuestion(params: DeleteQuestionParams) {
 }
 
 export async function editQuestion(params: EditQuestionParams) {
-  requireClerkUserId();
+  const { _id: author } = await requireMongoUser();
+  await limitRequest("editQuestion", String(author), 10, 50);
   try {
-    await connectToDatabase();
+    const { questionId, title, content, path } = input.editQuestion.parse(params);
 
-    const { questionId, title, content, path } = params;
-
-    // Find the question to be edited
-    const question = await Question.findById(questionId).populate("tags");
-
-    if (!question) {
-      throw new Error("Question not found");
-    }
-
-    // Update question fields
-    question.title = title;
-    question.content = content;
-    await question.save();
+    const result = await Question.updateOne({ _id: questionId, author }, { title, content });
+    if (!result.matchedCount) throw new Error("Question unavailable");
 
     revalidatePath(path);
   } catch (error) {
@@ -209,11 +134,12 @@ export async function editQuestion(params: EditQuestionParams) {
 }
 
 export async function getRecommendedQuestions(params: RecommendedParams) {
-  const userId = requireClerkUserId();
+  const userId = await requireClerkUserId();
   try {
     await connectToDatabase();
 
-    const { page = 1, pageSize = 20, searchQuery } = params;
+    const { page = 1, pageSize = 20, searchQuery } = input.listing.parse(params);
+    if (searchQuery) await limitSearch();
 
     // find user
     const user = await User.findOne({ clerkId: userId });
@@ -251,8 +177,8 @@ export async function getRecommendedQuestions(params: RecommendedParams) {
 
     if (searchQuery) {
       query.$or = [
-        { title: { $regex: searchQuery, $options: "i" } },
-        { content: { $regex: searchQuery, $options: "i" } },
+        { title: { $regex: searchPattern(searchQuery), $options: "i" } },
+        { content: { $regex: searchPattern(searchQuery), $options: "i" } },
       ];
     }
 

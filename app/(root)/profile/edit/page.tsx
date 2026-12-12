@@ -1,9 +1,9 @@
-import { auth } from "@clerk/nextjs";
+import { auth } from "@clerk/nextjs/server";
 import { getUserById } from "@/lib/data/user";
 import Profile from "@/components/forms/Profile";
 
 const Page = async () => {
-  const { userId } = auth();
+  const { userId } = await auth();
   if (!userId) return null;
 
   const mongoUser = await getUserById({ userId });

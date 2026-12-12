@@ -1,5 +1,10 @@
 "use server";
 
+import { searchPattern } from "@/lib/search-pattern";
+import * as input from "../action-schemas";
+import { limitSearch } from "@/lib/search-limit";
+import { limitRequest } from "../limits";
+
 import { requireClerkUserId, requireMongoUser } from "../session";
 import User from "@/database/user.model";
 import Question from "@/database/question.model";
@@ -12,9 +17,10 @@ import { updateUser } from "../data/user";
 
 export async function toggleSaveQuestion(params: ToggleSaveQuestionParams) {
   const user = await requireMongoUser();
+  await limitRequest("toggleSaveQuestion", String(user._id), 10, 50);
   try {
 
-    const { questionId, path } = params;
+    const { questionId, path } = input.questionTarget.parse(params);
 
     const isQuestionSaved = user.saved.includes(questionId);
 
@@ -42,16 +48,17 @@ export async function toggleSaveQuestion(params: ToggleSaveQuestionParams) {
 }
 
 export async function getSavedQuestions(params: GetSavedQuestionsParams) {
-  const clerkId = requireClerkUserId();
+  const clerkId = await requireClerkUserId();
   try {
     await connectToDatabase();
 
-    const { searchQuery, filter, page = 1, pageSize = 20 } = params;
+    const { searchQuery, filter, page = 1, pageSize = 20 } = input.listing.parse(params);
+    if (searchQuery) await limitSearch();
 
     const skipAmount = (page - 1) * pageSize;
 
     const query: FilterQuery<typeof Question> = searchQuery
-      ? { title: { $regex: new RegExp(searchQuery, "i") } }
+      ? { title: { $regex: new RegExp(searchPattern(searchQuery), "i") } }
       : {};
 
     let sortOptions = {};
@@ -112,8 +119,9 @@ export async function getSavedQuestions(params: GetSavedQuestionsParams) {
 }
 
 export async function updateProfile(params: UpdateProfileParams) {
-  const clerkId = requireClerkUserId();
-  const { updateData, path } = params;
+  const clerkId = await requireClerkUserId();
+  await limitRequest("updateProfile", clerkId, 10, 50);
+  const { updateData, path } = input.profile.parse(params);
   const { name, username, portfolioWebsite, location, bio } = updateData;
 
   await updateUser({
