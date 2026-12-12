@@ -1,8 +1,7 @@
 "use server";
 
-import { requireClerkUserId, requireMongoUser } from "../session";
+import { requireMongoUser } from "../session";
 import { revalidatePath } from "next/cache";
-import { connectToDatabase } from "../mongoose";
 import { AnswerVoteParams, CreateAnswerParams, DeleteAnswerParams } from "./shared.types";
 import Answer from "@/database/answer.model";
 import Question from "@/database/question.model";
@@ -138,21 +137,16 @@ export async function downvoteAnswer(params: AnswerVoteParams) {
 }
 
 export async function deleteAnswer(params: DeleteAnswerParams) {
-  requireClerkUserId();
+  const { _id: author } = await requireMongoUser();
   try {
-    await connectToDatabase();
-
     const { answerId, path } = params;
 
     // Find the answer to be deleted
-    const answer = await Answer.findById(answerId);
+    const answer = await Answer.findOneAndDelete({ _id: answerId, author });
 
     if (!answer) {
       throw new Error("Answer not found");
     }
-
-    // Delete the answer
-    await Answer.deleteOne({ _id: answerId });
 
     // Remove the answer reference from its question
     await Question.updateMany(
