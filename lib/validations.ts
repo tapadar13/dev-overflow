@@ -32,10 +32,10 @@ export const ProfileSchema = z.object({
     .max(130, { message: "Name musn't be longer then 130 characters." }),
   username: z
     .string()
-    .min(3, { message: "username musn't be longer then 100 characters." }),
-  portfolioWebsite: z.string().url({ message: "Please provide valid URL" }),
-  location: z.string().min(3, { message: "Please provide proper location" }),
-  bio: z.string().min(3, {
+    .min(3, { message: "Username must be at least 3 characters." }).max(100),
+  portfolioWebsite: z.string().regex(/^https?:\/\//i).url({ message: "Please provide valid URL" }),
+  location: z.string().max(200).min(3, { message: "Please provide proper location" }),
+  bio: z.string().max(2000).min(3, {
     message: "Bio must be at least 3 characters.",
   }),
 });
