@@ -6,8 +6,6 @@ Dev Overflow is a powerful Developer Community Platform built with cutting-edge 
 
 ![Question feed](docs/images/paper/question-feed.webp)
 
-Explore the [Dev Overflow designs in Paper](https://app.paper.design/file/01M9MCA8AREM6VHW1FWSKSB0PB/Pa1).
-
 <details>
 <summary>Questions and tags</summary>
 
@@ -46,8 +44,6 @@ Explore the [Dev Overflow designs in Paper](https://app.paper.design/file/01M9MC
 <summary>Guides</summary>
 
 ![Question-writing guide](docs/images/paper/question-writing-guide.webp)
-
-![Question-writing guide on mobile](docs/images/paper/question-writing-guide-on-mobile.webp)
 
 ![Field Guide – Build a minimal reproducible example](docs/images/paper/field-guide-build-a-minimal-reproducible-example.webp)
 
