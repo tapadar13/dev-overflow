@@ -1,5 +1,7 @@
 "use server";
 
+import { limitRequest } from "../limits";
+
 import { requireClerkUserId, requireMongoUser } from "../session";
 import { connectToDatabase } from "../mongoose";
 import Question from "@/database/question.model";
@@ -19,6 +21,7 @@ import { FilterQuery } from "mongoose";
 
 export async function createQuestion(params: CreateQuestionParams) {
   const { _id: author } = await requireMongoUser();
+  await limitRequest("createQuestion", String(author), 10, 50);
   try {
     const { title, content, tags, path } = params;
 
@@ -67,6 +70,7 @@ export async function createQuestion(params: CreateQuestionParams) {
 
 export async function upvoteQuestion(params: QuestionVoteParams) {
   const { _id: userId } = await requireMongoUser();
+  await limitRequest("vote", String(userId), 30, 150);
   try {
 
     const { questionId, hasupVoted, hasdownVoted, path } = params;
@@ -111,6 +115,7 @@ export async function upvoteQuestion(params: QuestionVoteParams) {
 
 export async function downvoteQuestion(params: QuestionVoteParams) {
   const { _id: userId } = await requireMongoUser();
+  await limitRequest("vote", String(userId), 30, 150);
   try {
 
     const { questionId, hasupVoted, hasdownVoted, path } = params;
@@ -155,6 +160,7 @@ export async function downvoteQuestion(params: QuestionVoteParams) {
 
 export async function deleteQuestion(params: DeleteQuestionParams) {
   const { _id: author } = await requireMongoUser();
+  await limitRequest("deleteQuestion", String(author), 10, 50);
   try {
     const { questionId, path } = params;
 
@@ -183,6 +189,7 @@ export async function deleteQuestion(params: DeleteQuestionParams) {
 
 export async function editQuestion(params: EditQuestionParams) {
   const { _id: author } = await requireMongoUser();
+  await limitRequest("editQuestion", String(author), 10, 50);
   try {
     const { questionId, title, content, path } = params;
 

@@ -1,5 +1,7 @@
 "use server";
 
+import { limitRequest } from "../limits";
+
 import { requireClerkUserId } from "../session";
 import Tag from "@/database/tag.model";
 import User from "@/database/user.model";
@@ -13,7 +15,8 @@ import { connectToDatabase } from "../mongoose";
 
 const SearchableTypes = ["question", "answer", "user", "tag"];
 export async function globalSearch(params: SearchParams) {
-  requireClerkUserId();
+  const actor = requireClerkUserId();
+  await limitRequest("globalSearch", actor, 10, 50);
   try {
     await connectToDatabase();
 

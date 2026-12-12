@@ -1,5 +1,7 @@
 "use server";
 
+import { limitRequest } from "../limits";
+
 import { requireMongoUser } from "../session";
 import { revalidatePath } from "next/cache";
 import { AnswerVoteParams, CreateAnswerParams, DeleteAnswerParams } from "./shared.types";
@@ -10,6 +12,7 @@ import User from "@/database/user.model";
 
 export async function createAnswer(params: CreateAnswerParams) {
   const { _id: author } = await requireMongoUser();
+  await limitRequest("createAnswer", String(author), 10, 50);
   try {
     const { content, question, path } = params;
 
@@ -50,6 +53,7 @@ export async function createAnswer(params: CreateAnswerParams) {
 
 export async function upvoteAnswer(params: AnswerVoteParams) {
   const { _id: userId } = await requireMongoUser();
+  await limitRequest("vote", String(userId), 30, 150);
   try {
 
     const { answerId, hasupVoted, hasdownVoted, path } = params;
@@ -94,6 +98,7 @@ export async function upvoteAnswer(params: AnswerVoteParams) {
 
 export async function downvoteAnswer(params: AnswerVoteParams) {
   const { _id: userId } = await requireMongoUser();
+  await limitRequest("vote", String(userId), 30, 150);
   try {
 
     const { answerId, hasupVoted, hasdownVoted, path } = params;
@@ -138,6 +143,7 @@ export async function downvoteAnswer(params: AnswerVoteParams) {
 
 export async function deleteAnswer(params: DeleteAnswerParams) {
   const { _id: author } = await requireMongoUser();
+  await limitRequest("deleteAnswer", String(author), 10, 50);
   try {
     const { answerId, path } = params;
 

@@ -1,5 +1,7 @@
 "use server";
 
+import { limitRequest } from "../limits";
+
 import { requireMongoUser } from "../session";
 import Question from "@/database/question.model";
 import Interaction from "@/database/interaction.model";
@@ -7,6 +9,7 @@ import { ViewQuestionParams } from "./shared.types";
 
 export async function viewQuestion(params: ViewQuestionParams) {
   const { _id: userId } = await requireMongoUser();
+  await limitRequest("viewQuestion", String(userId), 30, 150);
 
   try {
     const { questionId } = params;

@@ -1,5 +1,7 @@
 "use server";
 
+import { limitRequest } from "../limits";
+
 import { requireClerkUserId, requireMongoUser } from "../session";
 import User from "@/database/user.model";
 import Question from "@/database/question.model";
@@ -12,6 +14,7 @@ import { updateUser } from "../data/user";
 
 export async function toggleSaveQuestion(params: ToggleSaveQuestionParams) {
   const user = await requireMongoUser();
+  await limitRequest("toggleSaveQuestion", String(user._id), 10, 50);
   try {
 
     const { questionId, path } = params;
@@ -113,6 +116,7 @@ export async function getSavedQuestions(params: GetSavedQuestionsParams) {
 
 export async function updateProfile(params: UpdateProfileParams) {
   const clerkId = requireClerkUserId();
+  await limitRequest("updateProfile", clerkId, 10, 50);
   const { updateData, path } = params;
   const { name, username, portfolioWebsite, location, bio } = updateData;
 
