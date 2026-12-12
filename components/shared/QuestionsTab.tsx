@@ -4,7 +4,8 @@ import { SearchParamsProps } from "@/types";
 import { getUserQuestions } from "@/lib/data/user";
 import Pagination from "./Pagination";
 
-export interface Props extends SearchParamsProps {
+export interface Props {
+  searchParams: Awaited<SearchParamsProps["searchParams"]>;
   userId: string;
   clerkId?: string | null;
 }

@@ -15,7 +15,9 @@ import AllAnswers from "@/components/shared/AllAnswers";
 import Votes from "@/components/shared/Votes";
 import { ITag } from "@/database/tag.model";
 
-const Page = async ({ params, searchParams }: URLProps) => {
+const Page = async (props: URLProps) => {
+  const params = await props.params;
+  const searchParams = await props.searchParams;
   const { userId: clerkId } = await auth();
 
   let mongoUser;

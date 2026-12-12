@@ -17,7 +17,9 @@ import AnswersTab from "@/components/shared/AnswersTab";
 import { getTopInteractedTags } from "@/lib/data/tag";
 import RenderTag from "@/components/shared/RenderTag";
 
-const Page = async ({ params, searchParams }: URLProps) => {
+const Page = async (props: URLProps) => {
+  const params = await props.params;
+  const searchParams = await props.searchParams;
   const { userId: clerkId } = await auth();
 
   const userInfo = await getUserInfo({ userId: params.id });

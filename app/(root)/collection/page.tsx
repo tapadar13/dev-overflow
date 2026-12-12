@@ -13,7 +13,8 @@ export const metadata: Metadata = {
   title: "Collections | Dev Overflow",
 };
 
-async function Home({ searchParams }: SearchParamsProps) {
+async function Home(props: SearchParamsProps) {
+  const searchParams = await props.searchParams;
   const { userId } = await auth();
   if (!userId) return null;
 

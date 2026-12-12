@@ -3,7 +3,8 @@ import { getQuestionById } from "@/lib/data/question";
 import { ParamsProps } from "@/types";
 import Question from "@/components/forms/Question";
 
-const Page = async ({ params }: ParamsProps) => {
+const Page = async (props: ParamsProps) => {
+  const params = await props.params;
   const { userId } = await auth();
   if (!userId) return null;
 
