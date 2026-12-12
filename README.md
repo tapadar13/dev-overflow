@@ -2,10 +2,59 @@
 
 Dev Overflow is a powerful Developer Community Platform built with cutting-edge technologies to foster collaboration, knowledge sharing, and an engaging user experience. It is built with Next.js, MongoDB, TypeScript and TailwindCSS.
 
+## Design preview
+
+![Question feed](docs/images/paper/question-feed.webp)
+
+Explore the [Dev Overflow designs in Paper](https://app.paper.design/file/01M9MCA8AREM6VHW1FWSKSB0PB/Pa1).
+
+<details>
+<summary>Questions and tags</summary>
+
+![Question detail](docs/images/paper/question-detail.webp)
+
+![Ask a question](docs/images/paper/ask-a-question.webp)
+
+![Edit question](docs/images/paper/edit-question.webp)
+
+![Tags](docs/images/paper/tags.webp)
+
+![Tag detail](docs/images/paper/tag-detail.webp)
+
+![Saved questions](docs/images/paper/saved-questions.webp)
+
+</details>
+
+<details>
+<summary>Account and community</summary>
+
+![Sign up](docs/images/paper/sign-up.webp)
+
+![Sign in](docs/images/paper/sign-in.webp)
+
+![Community](docs/images/paper/community.webp)
+
+![Profile](docs/images/paper/profile.webp)
+
+![Edit profile](docs/images/paper/edit-profile.webp)
+
+![Developer jobs](docs/images/paper/developer-jobs.webp)
+
+</details>
+
+<details>
+<summary>Guides</summary>
+
+![Question-writing guide](docs/images/paper/question-writing-guide.webp)
+
+![Question-writing guide on mobile](docs/images/paper/question-writing-guide-on-mobile.webp)
+
+![Field Guide – Build a minimal reproducible example](docs/images/paper/field-guide-build-a-minimal-reproducible-example.webp)
+
+</details>
+
+<!-- Original application screenshots
 ![Home](/public/assets/screenshots/home-dark.png)
-
-## Screenshots 📷:
-
 ![Home](/public/assets/screenshots/home.png)
 ![Community](/public/assets/screenshots/community.png)
 ![Profile](/public/assets/screenshots/profile.png)
@@ -13,6 +62,7 @@ Dev Overflow is a powerful Developer Community Platform built with cutting-edge 
 ![Jobs](/public/assets/screenshots/jobs.png)
 ![Tags](/public/assets/screenshots/tags.png)
 ![Question Details](/public/assets/screenshots/question-details.png)
+-->
 
 ## Tech Stack 📚:
 
