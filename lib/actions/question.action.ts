@@ -205,7 +205,7 @@ export async function editQuestion(params: EditQuestionParams) {
 }
 
 export async function getRecommendedQuestions(params: RecommendedParams) {
-  const userId = requireClerkUserId();
+  const userId = await requireClerkUserId();
   try {
     await connectToDatabase();
 

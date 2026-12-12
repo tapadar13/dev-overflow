@@ -1,10 +1,10 @@
-import { auth } from "@clerk/nextjs";
+import { auth } from "@clerk/nextjs/server";
 import { getQuestionById } from "@/lib/data/question";
 import { ParamsProps } from "@/types";
 import Question from "@/components/forms/Question";
 
 const Page = async ({ params }: ParamsProps) => {
-  const { userId } = auth();
+  const { userId } = await auth();
   if (!userId) return null;
 
   const result = await getQuestionById({ questionId: params.id });

@@ -16,7 +16,7 @@ import { connectToDatabase } from "../mongoose";
 
 const SearchableTypes = ["question", "answer", "user", "tag"];
 export async function globalSearch(params: SearchParams) {
-  const actor = requireClerkUserId();
+  const actor = await requireClerkUserId();
   await limitRequest("globalSearch", actor, 10, 50);
   try {
     await connectToDatabase();
@@ -93,7 +93,7 @@ export async function globalSearch(params: SearchParams) {
 }
 
 export async function getRecommendedQuestions(params: RecommendedParams) {
-  const userId = requireClerkUserId();
+  const userId = await requireClerkUserId();
   try {
     await connectToDatabase();
 

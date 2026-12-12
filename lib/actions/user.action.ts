@@ -46,7 +46,7 @@ export async function toggleSaveQuestion(params: ToggleSaveQuestionParams) {
 }
 
 export async function getSavedQuestions(params: GetSavedQuestionsParams) {
-  const clerkId = requireClerkUserId();
+  const clerkId = await requireClerkUserId();
   try {
     await connectToDatabase();
 
@@ -117,7 +117,7 @@ export async function getSavedQuestions(params: GetSavedQuestionsParams) {
 }
 
 export async function updateProfile(params: UpdateProfileParams) {
-  const clerkId = requireClerkUserId();
+  const clerkId = await requireClerkUserId();
   await limitRequest("updateProfile", clerkId, 10, 50);
   const { updateData, path } = params;
   const { name, username, portfolioWebsite, location, bio } = updateData;

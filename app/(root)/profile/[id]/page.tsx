@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
-import { auth, SignedIn } from "@clerk/nextjs";
+import { SignedIn } from "@clerk/nextjs";
+import { auth } from "@clerk/nextjs/server";
 
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -17,7 +18,7 @@ import { getTopInteractedTags } from "@/lib/data/tag";
 import RenderTag from "@/components/shared/RenderTag";
 
 const Page = async ({ params, searchParams }: URLProps) => {
-  const { userId: clerkId } = auth();
+  const { userId: clerkId } = await auth();
 
   const userInfo = await getUserInfo({ userId: params.id });
   if (!userInfo.user) return null;

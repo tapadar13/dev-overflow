@@ -1,11 +1,11 @@
 import "server-only";
 
-import { auth } from "@clerk/nextjs";
+import { auth } from "@clerk/nextjs/server";
 import User from "@/database/user.model";
 import { connectToDatabase } from "./mongoose";
 
-export function requireClerkUserId() {
-  const { userId } = auth();
+export async function requireClerkUserId() {
+  const { userId } = await auth();
   if (!userId) {
     throw new Error("You must be signed in");
   }
@@ -14,7 +14,7 @@ export function requireClerkUserId() {
 }
 
 export async function requireMongoUser() {
-  const clerkId = requireClerkUserId();
+  const clerkId = await requireClerkUserId();
   await connectToDatabase();
 
   const user = await User.findOne({ clerkId });

@@ -1,9 +1,9 @@
 import { consume, LimitExceeded, limitRequest } from "@/lib/limits";
-import { auth } from "@clerk/nextjs";
+import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 
 export const POST = async (request: Request) => {
-  const { userId } = auth();
+  const { userId } = await auth();
   if (!userId) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
   const body = await request.json().catch(() => null);
   const question = body?.question;
