@@ -1,3 +1,4 @@
+import { readAiQuestion } from "@/lib/ai-input";
 import { reserveMonthlyAiCall, LimitExceeded, limitRequest } from "@/lib/limits";
 import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
@@ -5,9 +6,8 @@ import { NextResponse } from "next/server";
 export const POST = async (request: Request) => {
   const { userId } = await auth();
   if (!userId) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
-  const body = await request.json().catch(() => null);
-  const question = body?.question;
-  if (typeof question !== "string" || !question.trim() || question.length > 12000) {
+  const question = await readAiQuestion(request);
+  if (!question) {
     return NextResponse.json({ error: "Invalid question" }, { status: 400 });
   }
 
