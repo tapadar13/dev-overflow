@@ -4,13 +4,13 @@ export default authMiddleware({
   publicRoutes: [
     "/",
     "/api/webhook",
-    "/questions/:id",
+    "/question/:id",
     "/tags",
     "/tags/:id",
     "/community",
     "/jobs",
   ],
-  ignoredRoutes: ["/api/webhook", "/api/chatgpt"],
+  ignoredRoutes: ["/api/webhook"],
 });
 
 export const config = {

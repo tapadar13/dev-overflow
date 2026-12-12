@@ -1,6 +1,8 @@
+import { auth } from "@clerk/nextjs";
 import { NextResponse } from "next/server";
 
 export const POST = async (request: Request) => {
+  if (!auth().userId) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
   const { question } = await request.json();
 
   try {
