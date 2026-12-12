@@ -3,7 +3,11 @@ import { NextResponse } from "next/server";
 
 export const POST = async (request: Request) => {
   if (!auth().userId) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
-  const { question } = await request.json();
+  const body = await request.json().catch(() => null);
+  const question = body?.question;
+  if (typeof question !== "string" || !question.trim() || question.length > 12000) {
+    return NextResponse.json({ error: "Invalid question" }, { status: 400 });
+  }
 
   try {
     const response = await fetch("https://api.openai.com/v1/chat/completions", {
@@ -14,6 +18,7 @@ export const POST = async (request: Request) => {
       },
       body: JSON.stringify({
         model: "gpt-3.5-turbo",
+        max_tokens: 512,
         messages: [
           {
             role: "system",
@@ -28,6 +33,7 @@ export const POST = async (request: Request) => {
       }),
     });
 
+    if (!response.ok) throw new Error("AI provider unavailable");
     const responseData = await response.json();
     const reply = responseData.choices[0].message.content;
 
@@ -35,6 +41,6 @@ export const POST = async (request: Request) => {
   } catch (error) {
     return NextResponse.json({
       error: "An error occurred while processing your request.",
-    });
+    }, { status: 502 });
   }
 };
