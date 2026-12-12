@@ -1,5 +1,6 @@
 "use server";
 
+import * as input from "../action-schemas";
 import { limitSearch } from "@/lib/search-limit";
 import { limitRequest } from "../limits";
 
@@ -18,7 +19,7 @@ export async function toggleSaveQuestion(params: ToggleSaveQuestionParams) {
   await limitRequest("toggleSaveQuestion", String(user._id), 10, 50);
   try {
 
-    const { questionId, path } = params;
+    const { questionId, path } = input.questionTarget.parse(params);
 
     const isQuestionSaved = user.saved.includes(questionId);
 
@@ -50,7 +51,7 @@ export async function getSavedQuestions(params: GetSavedQuestionsParams) {
   try {
     await connectToDatabase();
 
-    const { searchQuery, filter, page = 1, pageSize = 20 } = params;
+    const { searchQuery, filter, page = 1, pageSize = 20 } = input.listing.parse(params);
     if (searchQuery) await limitSearch();
 
     const skipAmount = (page - 1) * pageSize;
@@ -119,7 +120,7 @@ export async function getSavedQuestions(params: GetSavedQuestionsParams) {
 export async function updateProfile(params: UpdateProfileParams) {
   const clerkId = await requireClerkUserId();
   await limitRequest("updateProfile", clerkId, 10, 50);
-  const { updateData, path } = params;
+  const { updateData, path } = input.profile.parse(params);
   const { name, username, portfolioWebsite, location, bio } = updateData;
 
   await updateUser({

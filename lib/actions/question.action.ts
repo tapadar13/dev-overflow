@@ -1,5 +1,6 @@
 "use server";
 
+import * as input from "../action-schemas";
 import { limitSearch } from "@/lib/search-limit";
 import { limitRequest } from "../limits";
 
@@ -24,7 +25,7 @@ export async function createQuestion(params: CreateQuestionParams) {
   const { _id: author } = await requireMongoUser();
   await limitRequest("createQuestion", String(author), 10, 50);
   try {
-    const { title, content, tags, path } = params;
+    const { title, content, tags, path } = input.createQuestion.parse(params);
 
     // Create the question
     const question = await Question.create({
@@ -163,7 +164,7 @@ export async function deleteQuestion(params: DeleteQuestionParams) {
   const { _id: author } = await requireMongoUser();
   await limitRequest("deleteQuestion", String(author), 10, 50);
   try {
-    const { questionId, path } = params;
+    const { questionId, path } = input.questionTarget.parse(params);
 
     // Delete the question
     const result = await Question.deleteOne({ _id: questionId, author });
@@ -192,7 +193,7 @@ export async function editQuestion(params: EditQuestionParams) {
   const { _id: author } = await requireMongoUser();
   await limitRequest("editQuestion", String(author), 10, 50);
   try {
-    const { questionId, title, content, path } = params;
+    const { questionId, title, content, path } = input.editQuestion.parse(params);
 
     const result = await Question.updateOne({ _id: questionId, author }, { title, content });
     if (!result.matchedCount) throw new Error("Question unavailable");
@@ -209,7 +210,7 @@ export async function getRecommendedQuestions(params: RecommendedParams) {
   try {
     await connectToDatabase();
 
-    const { page = 1, pageSize = 20, searchQuery } = params;
+    const { page = 1, pageSize = 20, searchQuery } = input.listing.parse(params);
     if (searchQuery) await limitSearch();
 
     // find user

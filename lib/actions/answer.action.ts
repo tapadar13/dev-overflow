@@ -1,5 +1,6 @@
 "use server";
 
+import * as input from "../action-schemas";
 import { limitRequest } from "../limits";
 
 import { requireMongoUser } from "../session";
@@ -14,7 +15,7 @@ export async function createAnswer(params: CreateAnswerParams) {
   const { _id: author } = await requireMongoUser();
   await limitRequest("createAnswer", String(author), 10, 50);
   try {
-    const { content, question, path } = params;
+    const { content, question, path } = input.createAnswer.parse(params);
 
     // Create the answer
     const newAnswer = await Answer.create({
@@ -145,7 +146,7 @@ export async function deleteAnswer(params: DeleteAnswerParams) {
   const { _id: author } = await requireMongoUser();
   await limitRequest("deleteAnswer", String(author), 10, 50);
   try {
-    const { answerId, path } = params;
+    const { answerId, path } = input.answerTarget.parse(params);
 
     // Find the answer to be deleted
     const answer = await Answer.findOneAndDelete({ _id: answerId, author });

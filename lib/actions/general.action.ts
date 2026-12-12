@@ -1,5 +1,6 @@
 "use server";
 
+import * as input from "../action-schemas";
 import { limitSearch } from "@/lib/search-limit";
 import { limitRequest } from "../limits";
 
@@ -21,7 +22,7 @@ export async function globalSearch(params: SearchParams) {
   try {
     await connectToDatabase();
 
-    const { query, type } = params;
+    const { query, type } = input.search.parse(params);
     const regexQuery = { $regex: query, $options: "i" };
 
     let results = [];
@@ -97,7 +98,7 @@ export async function getRecommendedQuestions(params: RecommendedParams) {
   try {
     await connectToDatabase();
 
-    const { page = 1, pageSize = 20, searchQuery } = params;
+    const { page = 1, pageSize = 20, searchQuery } = input.listing.parse(params);
     if (searchQuery) await limitSearch();
 
     // find user
