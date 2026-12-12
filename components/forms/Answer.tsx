@@ -88,7 +88,7 @@ const Answer = ({ question, questionId, isSignedIn }: Props) => {
 
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_SERVER_URL}/api/chatgpt`,
+        "/api/chatgpt",
         {
           method: "POST",
           body: JSON.stringify({
@@ -97,6 +97,7 @@ const Answer = ({ question, questionId, isSignedIn }: Props) => {
         }
       );
 
+      if (!response.ok) throw new Error("AI request failed");
       const aiAnswer = await response.json();
 
       // Convert plain text to HTML format
