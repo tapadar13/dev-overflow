@@ -154,14 +154,13 @@ export async function downvoteQuestion(params: QuestionVoteParams) {
 }
 
 export async function deleteQuestion(params: DeleteQuestionParams) {
-  requireClerkUserId();
+  const { _id: author } = await requireMongoUser();
   try {
-    await connectToDatabase();
-
     const { questionId, path } = params;
 
     // Delete the question
-    await Question.deleteOne({ _id: questionId });
+    const result = await Question.deleteOne({ _id: questionId, author });
+    if (!result.deletedCount) throw new Error("Question unavailable");
 
     // Delete all answers associated with the question
     await Answer.deleteMany({ question: questionId });
@@ -183,23 +182,12 @@ export async function deleteQuestion(params: DeleteQuestionParams) {
 }
 
 export async function editQuestion(params: EditQuestionParams) {
-  requireClerkUserId();
+  const { _id: author } = await requireMongoUser();
   try {
-    await connectToDatabase();
-
     const { questionId, title, content, path } = params;
 
-    // Find the question to be edited
-    const question = await Question.findById(questionId).populate("tags");
-
-    if (!question) {
-      throw new Error("Question not found");
-    }
-
-    // Update question fields
-    question.title = title;
-    question.content = content;
-    await question.save();
+    const result = await Question.updateOne({ _id: questionId, author }, { title, content });
+    if (!result.matchedCount) throw new Error("Question unavailable");
 
     revalidatePath(path);
   } catch (error) {
