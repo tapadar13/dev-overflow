@@ -12,6 +12,19 @@ export default clerkMiddleware(async (auth, request) => {
     return;
   }
   if (!isPublic(request)) await auth.protect();
+}, {
+  contentSecurityPolicy: {
+    strict: true,
+    reportOnly: process.env.VERCEL_ENV === "preview",
+    directives: {
+      "frame-ancestors": ["'none'"],
+      "object-src": ["'none'"],
+      "base-uri": ["'self'"],
+      "connect-src": ["https://*.tiny.cloud", "https://*.tinymce.com"],
+      "style-src": ["https://*.tiny.cloud"],
+      "font-src": ["https://*.tiny.cloud"],
+    },
+  },
 });
 
 export const config = { matcher: ["/((?!.+\\.[\\w]+$|_next).*)", "/", "/(api|trpc)(.*)"] };
