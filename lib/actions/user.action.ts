@@ -1,5 +1,6 @@
 "use server";
 
+import { limitSearch } from "@/lib/search-limit";
 import { limitRequest } from "../limits";
 
 import { requireClerkUserId, requireMongoUser } from "../session";
@@ -50,6 +51,7 @@ export async function getSavedQuestions(params: GetSavedQuestionsParams) {
     await connectToDatabase();
 
     const { searchQuery, filter, page = 1, pageSize = 20 } = params;
+    if (searchQuery) await limitSearch();
 
     const skipAmount = (page - 1) * pageSize;
 

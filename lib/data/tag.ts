@@ -1,3 +1,4 @@
+import { limitSearch } from "@/lib/search-limit";
 import "server-only";
 
 import User from "@/database/user.model";
@@ -17,6 +18,7 @@ export async function getAllTags(params: GetAllTagsParams) {
     await connectToDatabase();
 
     const { searchQuery, filter, page = 1, pageSize = 20 } = params;
+    if (searchQuery) await limitSearch();
 
     // Calculate the number of posts to skip based on the page number and page size
     const skipAmount = (page - 1) * pageSize;
@@ -104,6 +106,7 @@ export async function getQuestionsByTagId(params: GetQuestionsByTagIdParams) {
     await connectToDatabase();
 
     const { tagId, page = 1, pageSize = 10, searchQuery } = params;
+    if (searchQuery) await limitSearch();
 
     // Calculate the number of posts to skip based on the page number and page size
     const skipAmount = (page - 1) * pageSize;

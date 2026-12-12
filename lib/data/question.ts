@@ -1,3 +1,4 @@
+import { limitSearch } from "@/lib/search-limit";
 import "server-only";
 
 import { connectToDatabase } from "../mongoose";
@@ -12,6 +13,7 @@ export async function getQuestions(params: GetQuestionsParams) {
     await connectToDatabase();
 
     const { searchQuery, filter, page = 1, pageSize = 10 } = params;
+    if (searchQuery) await limitSearch();
 
     // Calculate the number of posts to skip based on the page number and page size.
     const skipAmount = (page - 1) * pageSize;

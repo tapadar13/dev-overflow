@@ -1,5 +1,6 @@
 "use server";
 
+import { limitSearch } from "@/lib/search-limit";
 import { limitRequest } from "../limits";
 
 import { requireClerkUserId } from "../session";
@@ -97,6 +98,7 @@ export async function getRecommendedQuestions(params: RecommendedParams) {
     await connectToDatabase();
 
     const { page = 1, pageSize = 20, searchQuery } = params;
+    if (searchQuery) await limitSearch();
 
     // find user
     const user = await User.findOne({ clerkId: userId });
