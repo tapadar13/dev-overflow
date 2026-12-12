@@ -1,3 +1,4 @@
+import { avatarSource } from "@/lib/images";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -36,7 +37,7 @@ const Page = async (props: URLProps) => {
             className="flex items-center justify-start gap-1"
           >
             <Image
-              src={result.author.picture}
+              src={avatarSource(result.author.picture)}
               className="rounded-full"
               width={22}
               height={22}

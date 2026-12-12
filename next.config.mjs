@@ -2,16 +2,10 @@
 const nextConfig = {
   serverExternalPackages: ["mongoose"],
   images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "*",
-      },
-      {
-        protocol: "http",
-        hostname: "*",
-      },
-    ],
+    remotePatterns: ["img.clerk.com", "images.clerk.dev", "avatars.githubusercontent.com",
+      "lh3.googleusercontent.com", "flagsapi.com"].map((hostname) => ({
+      protocol: "https", hostname, port: "",
+    })),
   },
 };
 

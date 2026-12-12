@@ -1,3 +1,4 @@
+import { avatarSource } from "@/lib/images";
 import Link from "next/link";
 import Image from "next/image";
 import { SignedIn } from "@clerk/nextjs";
@@ -35,7 +36,7 @@ const Page = async (props: URLProps) => {
       <div className="flex flex-col-reverse items-start justify-between sm:flex-row">
         <div className="flex flex-col items-start gap-4 lg:flex-row">
           <Image
-            src={userInfo.user.picture}
+            src={avatarSource(userInfo.user.picture)}
             alt="user avatar"
             width={140}
             height={140}

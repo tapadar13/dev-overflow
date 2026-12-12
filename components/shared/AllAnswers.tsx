@@ -1,3 +1,4 @@
+import { avatarSource } from "@/lib/images";
 import Link from "next/link";
 import Image from "next/image";
 import Filter from "../shared/Filter";
@@ -49,7 +50,7 @@ const AllAnswers = async ({
                 className="flex flex-1 items-start gap-1 sm:items-center"
               >
                 <Image
-                  src={answer.author.picture}
+                  src={avatarSource(answer.author.picture)}
                   alt="user picture"
                   width={18}
                   height={18}
