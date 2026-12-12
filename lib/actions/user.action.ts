@@ -1,5 +1,6 @@
 "use server";
 
+import { searchPattern } from "@/lib/search-pattern";
 import * as input from "../action-schemas";
 import { limitSearch } from "@/lib/search-limit";
 import { limitRequest } from "../limits";
@@ -57,7 +58,7 @@ export async function getSavedQuestions(params: GetSavedQuestionsParams) {
     const skipAmount = (page - 1) * pageSize;
 
     const query: FilterQuery<typeof Question> = searchQuery
-      ? { title: { $regex: new RegExp(searchQuery, "i") } }
+      ? { title: { $regex: new RegExp(searchPattern(searchQuery), "i") } }
       : {};
 
     let sortOptions = {};

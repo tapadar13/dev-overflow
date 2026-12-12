@@ -1,3 +1,4 @@
+import { searchPattern } from "@/lib/search-pattern";
 import { limitSearch } from "@/lib/search-limit";
 import "server-only";
 
@@ -46,8 +47,8 @@ export async function getAllUsers(params: GetAllUsersParams) {
 
     if (searchQuery) {
       query.$or = [
-        { name: { $regex: new RegExp(searchQuery, "i") } },
-        { username: { $regex: new RegExp(searchQuery, "i") } },
+        { name: { $regex: new RegExp(searchPattern(searchQuery), "i") } },
+        { username: { $regex: new RegExp(searchPattern(searchQuery), "i") } },
       ];
     }
 

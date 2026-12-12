@@ -1,3 +1,4 @@
+import { searchPattern } from "@/lib/search-pattern";
 import { limitSearch } from "@/lib/search-limit";
 import "server-only";
 
@@ -26,7 +27,7 @@ export async function getAllTags(params: GetAllTagsParams) {
     const query: FilterQuery<typeof Tag> = {};
 
     if (searchQuery) {
-      query.$or = [{ name: { $regex: new RegExp(searchQuery, "i") } }];
+      query.$or = [{ name: { $regex: new RegExp(searchPattern(searchQuery), "i") } }];
     }
 
     let sortOptions: any = {};
@@ -119,7 +120,7 @@ export async function getQuestionsByTagId(params: GetQuestionsByTagIdParams) {
       path: "questions",
       model: Question,
       match: searchQuery
-        ? { title: { $regex: searchQuery, $options: "i" } }
+        ? { title: { $regex: searchPattern(searchQuery), $options: "i" } }
         : {},
       options: {
         sort: { createdAt: -1 },

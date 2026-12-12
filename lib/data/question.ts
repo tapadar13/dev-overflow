@@ -1,3 +1,4 @@
+import { searchPattern } from "@/lib/search-pattern";
 import { limitSearch } from "@/lib/search-limit";
 import "server-only";
 
@@ -22,8 +23,8 @@ export async function getQuestions(params: GetQuestionsParams) {
 
     if (searchQuery) {
       query.$or = [
-        { title: { $regex: new RegExp(searchQuery, "i") } },
-        { content: { $regex: new RegExp(searchQuery, "i") } },
+        { title: { $regex: new RegExp(searchPattern(searchQuery), "i") } },
+        { content: { $regex: new RegExp(searchPattern(searchQuery), "i") } },
       ];
     }
 

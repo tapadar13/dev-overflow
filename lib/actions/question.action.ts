@@ -1,5 +1,6 @@
 "use server";
 
+import { searchPattern } from "@/lib/search-pattern";
 import * as input from "../action-schemas";
 import { limitSearch } from "@/lib/search-limit";
 import { limitRequest } from "../limits";
@@ -39,7 +40,7 @@ export async function createQuestion(params: CreateQuestionParams) {
     // Create or retrieve tag documents
     for (const tag of tags) {
       const existingTag = await Tag.findOneAndUpdate(
-        { name: { $regex: new RegExp(`^${tag}$`, "i") } },
+        { name: { $regex: new RegExp(`^${searchPattern(tag)}$`, "i") } },
         { $setOnInsert: { name: tag }, $push: { questions: question._id } },
         { upsert: true, new: true }
       );
@@ -249,8 +250,8 @@ export async function getRecommendedQuestions(params: RecommendedParams) {
 
     if (searchQuery) {
       query.$or = [
-        { title: { $regex: searchQuery, $options: "i" } },
-        { content: { $regex: searchQuery, $options: "i" } },
+        { title: { $regex: searchPattern(searchQuery), $options: "i" } },
+        { content: { $regex: searchPattern(searchQuery), $options: "i" } },
       ];
     }
 

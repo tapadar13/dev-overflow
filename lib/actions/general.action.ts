@@ -1,5 +1,6 @@
 "use server";
 
+import { searchPattern } from "@/lib/search-pattern";
 import * as input from "../action-schemas";
 import { limitSearch } from "@/lib/search-limit";
 import { limitRequest } from "../limits";
@@ -23,7 +24,7 @@ export async function globalSearch(params: SearchParams) {
     await connectToDatabase();
 
     const { query, type } = input.search.parse(params);
-    const regexQuery = { $regex: query, $options: "i" };
+    const regexQuery = { $regex: searchPattern(query), $options: "i" };
 
     let results = [];
 
@@ -137,8 +138,8 @@ export async function getRecommendedQuestions(params: RecommendedParams) {
 
     if (searchQuery) {
       query.$or = [
-        { title: { $regex: searchQuery, $options: "i" } },
-        { content: { $regex: searchQuery, $options: "i" } },
+        { title: { $regex: searchPattern(searchQuery), $options: "i" } },
+        { content: { $regex: searchPattern(searchQuery), $options: "i" } },
       ];
     }
 
