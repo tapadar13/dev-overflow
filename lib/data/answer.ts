@@ -1,4 +1,5 @@
 import "server-only";
+import { listing } from "@/lib/action-schemas";
 
 import { connectToDatabase } from "../mongoose";
 import { GetAnswersParams } from "../actions/shared.types";
@@ -9,12 +10,11 @@ export async function getAnswers(params: GetAnswersParams) {
   try {
     await connectToDatabase();
 
+    const { questionId, sortBy = "highestUpvotes" } = params;
     const {
-      questionId,
-      sortBy = "highestUpvotes",
       page = 1,
       pageSize = 10,
-    } = params;
+    } = listing.parse(params);
 
     const skipAmount = (page - 1) * pageSize;
 

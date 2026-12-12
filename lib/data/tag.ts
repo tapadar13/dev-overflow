@@ -1,6 +1,7 @@
 import { searchPattern } from "@/lib/search-pattern";
 import { limitSearch } from "@/lib/search-limit";
 import "server-only";
+import { listing } from "@/lib/action-schemas";
 
 import User from "@/database/user.model";
 import { connectToDatabase } from "../mongoose";
@@ -18,7 +19,7 @@ export async function getAllTags(params: GetAllTagsParams) {
   try {
     await connectToDatabase();
 
-    const { searchQuery, filter, page = 1, pageSize = 20 } = params;
+    const { searchQuery, filter, page = 1, pageSize = 20 } = listing.parse(params);
     if (searchQuery) await limitSearch();
 
     // Calculate the number of posts to skip based on the page number and page size
@@ -106,7 +107,8 @@ export async function getQuestionsByTagId(params: GetQuestionsByTagIdParams) {
   try {
     await connectToDatabase();
 
-    const { tagId, page = 1, pageSize = 10, searchQuery } = params;
+    const { tagId } = params;
+    const { page = 1, pageSize = 10, searchQuery } = listing.parse(params);
     if (searchQuery) await limitSearch();
 
     // Calculate the number of posts to skip based on the page number and page size

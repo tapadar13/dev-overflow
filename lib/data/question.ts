@@ -1,6 +1,7 @@
 import { searchPattern } from "@/lib/search-pattern";
 import { limitSearch } from "@/lib/search-limit";
 import "server-only";
+import { listing } from "@/lib/action-schemas";
 
 import { connectToDatabase } from "../mongoose";
 import Question from "@/database/question.model";
@@ -13,7 +14,7 @@ export async function getQuestions(params: GetQuestionsParams) {
   try {
     await connectToDatabase();
 
-    const { searchQuery, filter, page = 1, pageSize = 10 } = params;
+    const { searchQuery, filter, page = 1, pageSize = 10 } = listing.parse(params);
     if (searchQuery) await limitSearch();
 
     // Calculate the number of posts to skip based on the page number and page size.
