@@ -1,8 +1,10 @@
+import { consume, LimitExceeded, limitRequest } from "@/lib/limits";
 import { auth } from "@clerk/nextjs";
 import { NextResponse } from "next/server";
 
 export const POST = async (request: Request) => {
-  if (!auth().userId) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
+  const { userId } = auth();
+  if (!userId) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
   const body = await request.json().catch(() => null);
   const question = body?.question;
   if (typeof question !== "string" || !question.trim() || question.length > 12000) {
@@ -10,6 +12,10 @@ export const POST = async (request: Request) => {
   }
 
   try {
+    await limitRequest("ai", userId, 5, 25, 86400000);
+    // Reserve a call before contacting the provider, including during concurrent requests.
+    const month = new Date().toISOString().slice(0, 7);
+    await consume(`ai:monthly:${month}`, 1000, 36500 * 86400000);
     const response = await fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",
       headers: {
@@ -39,6 +45,7 @@ export const POST = async (request: Request) => {
 
     return NextResponse.json({ reply });
   } catch (error) {
+    if (error instanceof LimitExceeded) return NextResponse.json({ error: error.message }, { status: 429 });
     return NextResponse.json({
       error: "An error occurred while processing your request.",
     }, { status: 502 });
