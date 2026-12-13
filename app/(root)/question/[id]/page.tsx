@@ -1,3 +1,4 @@
+import { viewerVotes } from "@/lib/data/votes";
 import { avatarSource } from "@/lib/images";
 import Image from "next/image";
 import Link from "next/link";
@@ -28,6 +29,8 @@ const Page = async (props: URLProps) => {
 
   const result = await getQuestionById({ questionId: params.id });
 
+  const directions = await viewerVotes("question", [params.id], mongoUser?._id);
+
   return (
     <>
       <div className="flex-start w-full flex-col">
@@ -52,10 +55,10 @@ const Page = async (props: URLProps) => {
               type="Question"
               itemId={JSON.stringify(result._id)}
               isSignedIn={Boolean(clerkId)}
-              upvotes={result.upvotes.length}
-              hasupVoted={result.upvotes.includes(mongoUser?._id)}
-              downvotes={result.downvotes.length}
-              hasdownVoted={result.downvotes.includes(mongoUser?._id)}
+              upvotes={result.upvoteCount}
+              hasupVoted={directions.get(String(result._id)) === 1}
+              downvotes={result.downvoteCount}
+              hasdownVoted={directions.get(String(result._id)) === -1}
               hasSaved={mongoUser?.saved.includes(result._id)}
             />
           </div>

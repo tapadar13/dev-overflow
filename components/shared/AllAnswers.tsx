@@ -1,3 +1,4 @@
+import { viewerVotes } from "@/lib/data/votes";
 import { avatarSource } from "@/lib/images";
 import Link from "next/link";
 import Image from "next/image";
@@ -32,6 +33,8 @@ const AllAnswers = async ({
     page: page ? +page : 1,
     sortBy: filter,
   });
+
+  const directions = await viewerVotes("answer", result.answers.map((answer) => String(answer._id)), viewerId);
 
   return (
     <div className="mt-11">
@@ -72,10 +75,10 @@ const AllAnswers = async ({
                   type="Answer"
                   itemId={JSON.stringify(answer._id)}
                   isSignedIn={isSignedIn}
-                  upvotes={answer.upvotes.length}
-                  hasupVoted={answer.upvotes.includes(viewerId)}
-                  downvotes={answer.downvotes.length}
-                  hasdownVoted={answer.downvotes.includes(viewerId)}
+                  upvotes={answer.upvoteCount}
+                  hasupVoted={directions.get(String(answer._id)) === 1}
+                  downvotes={answer.downvoteCount}
+                  hasdownVoted={directions.get(String(answer._id)) === -1}
                 />
               </div>
             </div>
