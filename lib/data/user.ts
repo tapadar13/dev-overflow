@@ -42,7 +42,7 @@ export async function getAllUsers(params: GetAllUsersParams) {
     // Calculate the number of posts to skip based on the page number and page size.
     const skipAmount = (page - 1) * pageSize;
 
-    const query: FilterQuery<typeof User> = {};
+    const query: FilterQuery<typeof User> = { deletedAt: null };
 
     if (searchQuery) {
       query.$or = [
@@ -90,7 +90,7 @@ export async function getUserById(params: GetUserByIdParams) {
     await connectToDatabase();
 
     const { userId } = params;
-    const user = await User.findOne({ clerkId: userId });
+    const user = await User.findOne({ clerkId: userId, deletedAt: null });
     return user;
   } catch (error) {
     console.error("Error getting user by ID:", error);
@@ -104,7 +104,7 @@ export async function updateUser(params: UpdateUserParams) {
 
     const { clerkId, updateData, path } = params;
 
-    await User.findOneAndUpdate({ clerkId }, updateData, {
+    await User.findOneAndUpdate({ clerkId, deletedAt: null }, updateData, {
       new: true,
     });
 
@@ -143,7 +143,7 @@ export async function getUserInfo(params: GetUserByIdParams) {
 
     const { userId } = params;
 
-    const user = await User.findOne({ clerkId: userId });
+    const user = await User.findOne({ clerkId: userId, deletedAt: null });
 
     if (!user) {
       throw new Error("User not found");

@@ -41,7 +41,7 @@ export async function globalSearch(params: SearchParams) {
       // If no type is specified, search in all models
       for (const { model, searchField, type } of modelsAndTypes) {
         const queryResults = await model
-          .find({ [searchField]: regexQuery })
+          .find({ [searchField]: regexQuery, ...(type === "user" && { deletedAt: null }) })
           .limit(2);
 
         results.push(
@@ -69,7 +69,7 @@ export async function globalSearch(params: SearchParams) {
       }
 
       const queryResults = await modelInfo.model
-        .find({ [modelInfo.searchField]: regexQuery })
+        .find({ [modelInfo.searchField]: regexQuery, ...(type === "user" && { deletedAt: null }) })
         .limit(8);
 
       results = queryResults.map((item) => ({

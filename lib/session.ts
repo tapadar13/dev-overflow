@@ -17,7 +17,7 @@ export async function requireMongoUser() {
   const clerkId = await requireClerkUserId();
   await connectToDatabase();
 
-  const user = await User.findOne({ clerkId });
+  const user = await User.findOne({ clerkId, deletedAt: null });
   if (!user) {
     throw new Error("User not found");
   }
