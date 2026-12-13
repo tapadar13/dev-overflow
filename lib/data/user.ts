@@ -206,15 +206,9 @@ export async function getUserInfo(params: GetUserByIdParams) {
         $match: { author: user._id },
       },
       {
-        $project: {
-          _id: 0,
-          upvotes: { $size: "$upvotes" },
-        },
-      },
-      {
         $group: {
           _id: null,
-          totalUpvotes: { $sum: "$upvotes" },
+          totalUpvotes: { $sum: "$upvoteCount" },
         },
       },
     ]);
@@ -224,15 +218,9 @@ export async function getUserInfo(params: GetUserByIdParams) {
         $match: { author: user._id },
       },
       {
-        $project: {
-          _id: 0,
-          upvotes: { $size: "$upvotes" },
-        },
-      },
-      {
         $group: {
           _id: null,
-          totalUpvotes: { $sum: "$upvotes" },
+          totalUpvotes: { $sum: "$upvoteCount" },
         },
       },
     ]);
