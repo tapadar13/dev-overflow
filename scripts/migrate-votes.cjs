@@ -1,6 +1,8 @@
 const mongoose = require("mongoose");
 
 async function migrateVotes(connection) {
+  // Stop before migrating any posts if legacy Clerk identities conflict.
+  await connection.collection("users").createIndex({ clerkId: 1 }, { unique: true });
   const votes = connection.collection("votes");
   await votes.createIndex({ postType: 1, post: 1, voter: 1 }, { unique: true });
   for (const postType of ["question", "answer"]) {
