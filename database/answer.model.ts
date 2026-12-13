@@ -32,6 +32,10 @@ const AnswerSchema = new Schema({
   },
 });
 
+AnswerSchema.index({ question: 1, upvoteCount: -1, _id: 1 });
+AnswerSchema.index({ question: 1, createdAt: -1 });
+AnswerSchema.index({ author: 1, upvoteCount: -1, _id: 1 });
+
 const Answer = models.Answer || model("Answer", AnswerSchema);
 
 export default Answer;
