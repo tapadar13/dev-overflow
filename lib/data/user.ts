@@ -6,8 +6,6 @@ import { listing } from "@/lib/action-schemas";
 import User from "@/database/user.model";
 import { connectToDatabase } from "../mongoose";
 import {
-  CreateUserParams,
-  DeleteUserParams,
   GetAllUsersParams,
   GetUserByIdParams,
   GetUserStatsParams,
@@ -19,18 +17,6 @@ import { FilterQuery } from "mongoose";
 import Answer from "@/database/answer.model";
 import { BadgeCriteriaType } from "@/types";
 import { assignBadges } from "../utils";
-
-export async function createUser(userData: CreateUserParams) {
-  try {
-    await connectToDatabase();
-
-    const newUser = await User.create(userData);
-    return newUser;
-  } catch (error) {
-    console.error("Error creating user:", error);
-    throw error;
-  }
-}
 
 export async function getAllUsers(params: GetAllUsersParams) {
   try {
@@ -111,28 +97,6 @@ export async function updateUser(params: UpdateUserParams) {
     revalidatePath(path);
   } catch (error) {
     console.error("Error updating user:", error);
-    throw error;
-  }
-}
-
-export async function deleteUser(params: DeleteUserParams) {
-  try {
-    await connectToDatabase();
-
-    const { clerkId } = params;
-
-    const user = await User.findOne({ clerkId });
-    if (!user) return;
-    const anonymousId = `deleted-${user._id}`;
-    await User.updateOne({ _id: user._id, clerkId }, {
-      $set: {
-        deletedAt: new Date(), name: "Deleted user", clerkId: anonymousId, username: anonymousId,
-        email: `${anonymousId}@deleted.invalid`, picture: "/assets/icons/user.svg", saved: [],
-      },
-      $unset: { password: "", bio: "", location: "", portfolioWebsite: "" },
-    });
-  } catch (error) {
-    console.error("Error deleting user:", error);
     throw error;
   }
 }

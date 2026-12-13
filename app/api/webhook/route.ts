@@ -2,7 +2,7 @@ import { clerkProfile } from "@/lib/clerk-profile";
 /* eslint-disable camelcase */
 import { Webhook } from "svix";
 import { WebhookEvent } from "@clerk/nextjs/server";
-import { createUser, updateUser, deleteUser } from "@/lib/data/user";
+import { syncClerkUser } from "@/lib/data/clerk-sync";
 import { NextResponse } from "next/server";
 
 export async function POST(req: Request) {
@@ -49,15 +49,12 @@ export async function POST(req: Request) {
     });
   }
 
-  if (evt.type === "user.created") {
-    await createUser(clerkProfile(evt.data));
-  }
-  if (evt.type === "user.updated") {
-    const { clerkId, ...updateData } = clerkProfile(evt.data);
-    await updateUser({ clerkId, updateData, path: `/profile/${clerkId}` });
+  if (evt.type === "user.created" || evt.type === "user.updated") {
+    const profile = clerkProfile(evt.data);
+    await syncClerkUser({ type: "sync", clerkId: profile.clerkId, profile, updatedAtMs: evt.data.updated_at });
   }
   if (evt.type === "user.deleted" && evt.data.id) {
-    await deleteUser({ clerkId: evt.data.id });
+    await syncClerkUser({ type: "delete", clerkId: evt.data.id });
   }
   return NextResponse.json({ message: "OK" });
 }
