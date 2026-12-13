@@ -141,3 +141,38 @@ test("answer ranking uses vote totals and the viewer sees only their selections"
   const selections = await viewerVotes("answer", [high._id, low._id], first._id);
   assert.deepEqual([...selections], [[String(high._id), 1]]);
 });
+
+test("the signed webhook accepts repeated username-free signups and selects the primary email", async () => {
+  const { Webhook } = require("svix");
+  const { randomBytes } = require("node:crypto");
+  const { POST } = require("../app/api/webhook/route");
+  const secret = "whsec_" + randomBytes(32).toString("base64");
+  process.env.NEXT_CLERK_WEBHOOK_SECRET = secret;
+  const id = "user_signup_test";
+  const payload = JSON.stringify({
+    type: "user.created",
+    data: {
+      id, username: null, first_name: null, last_name: null, updated_at: Date.now(),
+      primary_email_address_id: "primary",
+      email_addresses: [
+        { id: "old", email_address: "old@example.test" },
+        { id: "primary", email_address: "signup@example.test" },
+      ],
+    },
+  }, null, 2);
+  const now = new Date();
+  const messageId = "msg_signup_test";
+  const headers = {
+    "svix-id": messageId,
+    "svix-timestamp": String(Math.floor(now.getTime() / 1000)),
+    "svix-signature": new Webhook(secret).sign(messageId, now, payload),
+  };
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const response = await POST(new Request("http://localhost/api/webhook", { method: "POST", body: payload, headers }));
+    assert.equal(response.status, 200);
+  }
+  assert.equal(await User.countDocuments({ clerkId: id }), 1);
+  const user = await User.findOne({ clerkId: id });
+  assert.ok(user.username);
+  assert.equal(user.email, "signup@example.test");
+});
