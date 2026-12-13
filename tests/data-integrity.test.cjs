@@ -64,3 +64,40 @@ test("vote migration resumes without changing reputation or duplicating old vote
   assert.equal(switched.downvoteCount, 1);
   assert.equal((await User.findById(owner._id)).reputation, -12);
 });
+
+test("failed answers roll back and archived posts disappear without losing content", async () => {
+  const owner = await User.create(profile("thread-owner"));
+  identity = owner.clerkId;
+  await questions.createQuestion({ path, title: "Thread to archive", content, tags: ["c++", "C++"] });
+  const question = await Question.findOne({ author: owner._id });
+  assert.equal(question.tags.length, 1);
+  const questionId = String(question._id);
+  const writer = await User.create(profile("thread-writer"));
+  identity = writer.clerkId;
+  await assert.rejects(answers.createAnswer({ path, content, question: String(new mongoose.Types.ObjectId()) }));
+  assert.equal((await User.findById(writer._id)).reputation, 0);
+  await answers.createAnswer({ path, content, question: questionId });
+  const first = await Answer.findOne({ question: questionId });
+  await answers.deleteAnswer({ path, answerId: String(first._id) });
+  assert.equal((await Question.findById(questionId)).answers.length, 0);
+  await answers.createAnswer({ path, content, question: questionId });
+  await assert.rejects(questions.deleteQuestion({ path, questionId }));
+  identity = owner.clerkId;
+  await questions.deleteQuestion({ path, questionId });
+  assert.equal(await Question.findById(questionId), null);
+  assert.equal(await Answer.countDocuments({ question: questionId }), 0);
+  assert.equal(await Answer.collection.countDocuments({ question: question._id }), 2);
+  assert.ok((await Question.collection.findOne({ _id: question._id })).deletedAt);
+  assert.equal(await Tag.countDocuments({ questions: question._id }), 0);
+});
+
+test("repeat guest and member visits count once per identity", async () => {
+  const member = await User.create(profile("view-member"));
+  const question = await Question.create({ title: "View totals", content, author: member._id });
+  const id = String(question._id);
+  const attempts = await Promise.all(Array.from({ length: 6 }, () => recordQuestionView(id, "guest:one")));
+  assert.equal(attempts.filter(Boolean).length, 1);
+  assert.equal(await recordQuestionView(id, "member:" + member._id, member._id), true);
+  assert.equal(await recordQuestionView(id, "member:" + member._id, member._id), false);
+  assert.equal((await Question.findById(id)).views, 2);
+});
