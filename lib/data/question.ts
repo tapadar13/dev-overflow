@@ -29,11 +29,11 @@ export async function getQuestions(params: GetQuestionsParams) {
       ];
     }
 
-    let sortOptions = {};
+    let sortOptions: Record<string, 1 | -1> = { createdAt: -1, _id: -1 };
 
     switch (filter) {
       case "newest":
-        sortOptions = { createdAt: -1 };
+        sortOptions = { createdAt: -1, _id: -1 };
         break;
 
       case "frequent":
