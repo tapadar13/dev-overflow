@@ -50,6 +50,11 @@ const QuestionSchema = new Schema({
   },
 });
 
+QuestionSchema.index({ author: 1, createdAt: -1 });
+QuestionSchema.index({ tags: 1, createdAt: -1 });
+QuestionSchema.index({ createdAt: -1 });
+QuestionSchema.index({ views: -1, upvoteCount: -1, _id: 1 });
+
 const Question = models.Question || model("Question", QuestionSchema);
 
 export default Question;
