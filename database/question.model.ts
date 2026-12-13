@@ -1,3 +1,4 @@
+import { visiblePosts } from "./visible-posts";
 import { Schema, models, model, Document } from "mongoose";
 
 export interface IQuestion extends Document {
@@ -50,6 +51,7 @@ const QuestionSchema = new Schema({
   },
 });
 
+QuestionSchema.plugin(visiblePosts);
 QuestionSchema.index({ author: 1, createdAt: -1 });
 QuestionSchema.index({ tags: 1, createdAt: -1 });
 QuestionSchema.index({ createdAt: -1 });
