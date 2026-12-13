@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test:integrity": "tsx --test tests/data-integrity.test.cjs"
   },
   "dependencies": {
     "@clerk/nextjs": "^6.39.12",
@@ -52,8 +53,10 @@
     "autoprefixer": "^10.0.1",
     "eslint": "^8",
     "eslint-config-next": "^15.5.29",
+    "mongodb-memory-server-core": "^10.4.3",
     "postcss": "^8",
     "tailwindcss": "^3.3.0",
+    "tsx": "^4.23.15",
     "typescript": "^5"
   }
 }
