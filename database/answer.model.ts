@@ -4,8 +4,8 @@ export interface IAnswer extends Document {
   author: Schema.Types.ObjectId;
   question: Schema.Types.ObjectId;
   content: string;
-  upvotes: Schema.Types.ObjectId[];
-  downvotes: Schema.Types.ObjectId[];
+  upvoteCount: number;
+  downvoteCount: number;
   createdAt: Date;
 }
 
@@ -24,18 +24,8 @@ const AnswerSchema = new Schema({
     type: String,
     required: true,
   },
-  upvotes: [
-    {
-      type: Schema.Types.ObjectId,
-      ref: "User",
-    },
-  ],
-  downvotes: [
-    {
-      type: Schema.Types.ObjectId,
-      ref: "User",
-    },
-  ],
+  upvoteCount: { type: Number, default: 0 },
+  downvoteCount: { type: Number, default: 0 },
   createdAt: {
     type: Date,
     default: Date.now,
