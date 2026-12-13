@@ -1,3 +1,4 @@
+import { clerkProfile } from "@/lib/clerk-profile";
 /* eslint-disable camelcase */
 import { Webhook } from "svix";
 import { WebhookEvent } from "@clerk/nextjs/server";
@@ -48,52 +49,15 @@ export async function POST(req: Request) {
     });
   }
 
-  // Get the ID and type
-  //   const { id } = evt.data;
-  const eventType = evt.type;
-
-  if (eventType === "user.created") {
-    const { id, email_addresses, image_url, username, first_name, last_name } =
-      evt.data;
-
-    const mongoUser = await createUser({
-      clerkId: id,
-      name: `${first_name}${last_name ? ` ${last_name}` : ""}`,
-      username: username!,
-      email: email_addresses[0].email_address,
-      picture: image_url,
-    });
-
-    return NextResponse.json({ message: "OK", user: mongoUser });
+  if (evt.type === "user.created") {
+    await createUser(clerkProfile(evt.data));
   }
-
-  if (eventType === "user.updated") {
-    const { id, email_addresses, image_url, username, first_name, last_name } =
-      evt.data;
-
-    const updatedUser = await updateUser({
-      clerkId: id,
-      updateData: {
-        name: `${first_name}${last_name ? ` ${last_name}` : ""}`,
-        username: username!,
-        email: email_addresses[0].email_address,
-        picture: image_url,
-      },
-      path: `/profile/${id}`,
-    });
-
-    return NextResponse.json({ message: "OK", user: updatedUser });
+  if (evt.type === "user.updated") {
+    const { clerkId, ...updateData } = clerkProfile(evt.data);
+    await updateUser({ clerkId, updateData, path: `/profile/${clerkId}` });
   }
-
-  if (eventType === "user.deleted") {
-    const { id } = evt.data;
-
-    const deletedUser = await deleteUser({
-      clerkId: id!,
-    });
-
-    return NextResponse.json({ message: "OK", user: deletedUser });
+  if (evt.type === "user.deleted" && evt.data.id) {
+    await deleteUser({ clerkId: evt.data.id });
   }
-
   return NextResponse.json({ message: "OK" });
 }
