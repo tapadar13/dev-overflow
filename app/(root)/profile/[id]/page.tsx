@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import { avatarSource } from "@/lib/images";
 import Link from "next/link";
 import Image from "next/image";
@@ -24,7 +25,7 @@ const Page = async (props: URLProps) => {
   const { userId: clerkId } = await auth();
 
   const userInfo = await getUserInfo({ userId: params.id });
-  if (!userInfo.user) return null;
+  if (!userInfo) notFound();
 
   const interactedTags = await getTopInteractedTags({
     userId: userInfo.user._id,

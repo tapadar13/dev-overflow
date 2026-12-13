@@ -109,9 +109,7 @@ export async function getUserInfo(params: GetUserByIdParams) {
 
     const user = await User.findOne({ clerkId: userId, deletedAt: null });
 
-    if (!user) {
-      throw new Error("User not found");
-    }
+    if (!user) return null;
 
     const totalQuestions = await Question.countDocuments({ author: user._id });
     const totalAnswers = await Answer.countDocuments({ author: user._id });
