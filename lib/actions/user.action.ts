@@ -22,6 +22,7 @@ export async function toggleSaveQuestion(params: ToggleSaveQuestionParams) {
 
     const { questionId, path } = input.questionTarget.parse(params);
 
+    if (!(await Question.exists({ _id: questionId }))) throw new Error("Question unavailable");
     const isQuestionSaved = user.saved.includes(questionId);
 
     if (isQuestionSaved) {
@@ -102,11 +103,11 @@ export async function getSavedQuestions(params: GetSavedQuestionsParams) {
       ],
     });
 
-    const isNext = user.saved.length > pageSize;
-
     if (!user) {
       throw new Error("User not found");
     }
+
+    const isNext = user.saved.length > pageSize;
 
     // Extract the saved questions from the user
     const savedQuestions = user.saved.slice(0, pageSize);
