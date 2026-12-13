@@ -60,21 +60,13 @@ export async function deleteAnswer(params: DeleteAnswerParams) {
   try {
     const { answerId, path } = input.answerTarget.parse(params);
 
-    // Find the answer to be deleted
-    const answer = await Answer.findOneAndDelete({ _id: answerId, author });
-
-    if (!answer) {
-      throw new Error("Answer not found");
-    }
-
-    // Remove the answer reference from its question
-    await Question.updateMany(
-      { _id: answer.question },
-      { $pull: { answers: answerId } }
-    );
-
-    // Delete interactions related to the answer
-    await Interaction.deleteMany({ answer: answerId });
+    await mongoose.connection.transaction(async (session) => {
+      const answer = await Answer.findOneAndUpdate(
+        { _id: answerId, author }, { $set: { deletedAt: new Date() } }, { session }
+      );
+      if (!answer) throw new Error("Answer unavailable");
+      await Question.updateOne({ _id: answer.question }, { $pull: { answers: answer._id } }, { session });
+    });
 
     revalidatePath(path);
   } catch (error) {
