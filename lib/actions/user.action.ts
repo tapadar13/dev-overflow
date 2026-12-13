@@ -12,7 +12,7 @@ import Tag from "@/database/tag.model";
 import { connectToDatabase } from "../mongoose";
 import { GetSavedQuestionsParams, ToggleSaveQuestionParams, UpdateProfileParams } from "./shared.types";
 import { revalidatePath } from "next/cache";
-import { FilterQuery } from "mongoose";
+import { PipelineStage } from "mongoose";
 import { updateUser } from "../data/user";
 
 export async function toggleSaveQuestion(params: ToggleSaveQuestionParams) {
@@ -58,60 +58,29 @@ export async function getSavedQuestions(params: GetSavedQuestionsParams) {
 
     const skipAmount = (page - 1) * pageSize;
 
-    const query: FilterQuery<typeof Question> = searchQuery
-      ? { title: { $regex: new RegExp(searchPattern(searchQuery), "i") } }
-      : {};
+    const user = await User.findOne({ clerkId }).select("saved");
+    if (!user) throw new Error("User not found");
 
-    let sortOptions = {};
-
-    switch (filter) {
-      case "most_recent":
-        sortOptions = { createdAt: -1 };
-        break;
-
-      case "oldest":
-        sortOptions = { createdAt: 1 };
-        break;
-
-      case "most_voted":
-        sortOptions = { upvoteCount: -1, _id: 1 };
-        break;
-
-      case "most_viewed":
-        sortOptions = { views: -1 };
-        break;
-
-      case "most_answered":
-        sortOptions = { answers: -1 };
-        break;
-
-      default:
-        break;
-    }
-
-    const user = await User.findOne({ clerkId }).populate({
-      path: "saved",
-      match: query,
-      options: {
-        sort: sortOptions,
-        skip: skipAmount,
-        limit: pageSize + 1,
-      },
-      populate: [
-        { path: "tags", model: Tag, select: "_id name" },
-        { path: "author", model: User, select: "_id clerkId name picture" },
-      ],
-    });
-
-    if (!user) {
-      throw new Error("User not found");
-    }
-
-    const isNext = user.saved.length > pageSize;
-
-    // Extract the saved questions from the user
-    const savedQuestions = user.saved.slice(0, pageSize);
-
+    const pipeline: PipelineStage[] = [{ $match: {
+      _id: { $in: user.saved },
+      ...(searchQuery && { title: { $regex: searchPattern(searchQuery), $options: "i" } }),
+    } }];
+    const sorts: Record<string, Record<string, 1 | -1>> = {
+      most_recent: { createdAt: -1 },
+      oldest: { createdAt: 1 },
+      most_voted: { upvoteCount: -1 },
+      most_viewed: { views: -1 },
+      most_answered: { answerCount: -1 },
+    };
+    if (filter === "most_answered") pipeline.push({ $set: { answerCount: { $size: "$answers" } } });
+    pipeline.push({ $sort: { ...(sorts[filter ?? ""] ?? { createdAt: -1 }), _id: 1 } },
+      { $skip: skipAmount }, { $limit: pageSize + 1 });
+    const pageRows = await Question.aggregate(pipeline);
+    const isNext = pageRows.length > pageSize;
+    const savedQuestions = await Question.populate(pageRows.slice(0, pageSize), [
+      { path: "tags", model: Tag, select: "_id name" },
+      { path: "author", model: User, select: "_id clerkId name picture" },
+    ]);
     return { questions: savedQuestions, isNext };
   } catch (error) {
     console.error("Error fetching saved questions:", error);
