@@ -24,7 +24,7 @@ const AnswersTab = async ({ searchParams, userId, clerkId }: Props) => {
           _id={item._id}
           question={item.question}
           author={item.author}
-          upvotes={item.upvotes.length}
+          upvotes={item.upvoteCount}
           createdAt={item.createdAt}
         />
       ))}

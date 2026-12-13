@@ -52,7 +52,7 @@ async function Home(props: SearchParamsProps) {
               title={item.title}
               tags={item.tags}
               author={item.author}
-              upvotes={item.upvotes.length}
+              upvotes={item.upvoteCount}
               views={item.views}
               answers={item.answers}
               createdAt={item.createdAt}
