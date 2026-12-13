@@ -31,35 +31,16 @@ export async function getAllTags(params: GetAllTagsParams) {
       query.$or = [{ name: { $regex: new RegExp(searchPattern(searchQuery), "i") } }];
     }
 
-    let sortOptions: any = {};
-
-    switch (filter) {
-      case "popular":
-        sortOptions = { questions: 1 };
-        break;
-
-      case "recent":
-        sortOptions = { createdAt: -1 };
-        break;
-
-      case "old":
-        sortOptions = { createdAt: 1 };
-        break;
-
-      case "name":
-        sortOptions = { name: 1 };
-        break;
-
-      default:
-        break;
-    }
-
     const totalTags = await Tag.countDocuments(query);
-
-    const tags = await Tag.find(query)
-      .sort(sortOptions)
-      .skip(skipAmount)
-      .limit(pageSize);
+    const sortFields: Record<string, Record<string, 1 | -1>> = {
+      recent: { createdAt: -1 }, old: { createdAt: 1 }, name: { name: 1 },
+    };
+    const tags = filter === "popular"
+      ? await Tag.aggregate([
+        { $match: query }, { $set: { count: { $size: "$questions" } } },
+        { $sort: { count: -1, _id: 1 } }, { $skip: skipAmount }, { $limit: pageSize },
+      ])
+      : await Tag.find(query).sort({ ...sortFields[filter ?? ""], _id: 1 }).skip(skipAmount).limit(pageSize);
 
     const isNext = totalTags > skipAmount + tags.length;
 
