@@ -38,11 +38,7 @@ AI features, in priority order:
 
 ## Known bugs found in code review (beyond Phase 1)
 - `middleware.ts` publicRoutes lists `/questions/:id` but the route is `/question/[id]`, so signed-out visitors may be blocked from questions. Fix alongside 1.3.
-- Sorting by `upvotes: -1` sorts on the voter array, not a count (fixed by Phase 2 vote collection).
-- "Recommended" filter is shown but never wired up.
-- `deleteUser` deletes other users' answers on that user's questions.
 - Jobs page default query becomes `"undefined, undefined"` when location is unknown.
-- No database indexes defined.
 - `ParseHTML` renders unsanitized HTML (XSS) — task 1.7.
 
 ## Design / brand
@@ -73,14 +69,18 @@ Done when: Nobody can act as another user, run up your AI bill, or inject code.
 ### Phase 2: Data integrity
 Done when: Counts, sorting and reputation are always right, and deleting never destroys other people's work.
 
-- [ ] **2.1 Move votes to their own collection.** One vote per user per post, enforced by a unique index, with up and down counts stored on the post. This fixes the "highest upvotes" sort, which sorts on the voter list today. (`database/*, answer.action.ts, user.action.ts`)
-- [ ] **2.2 Add database indexes.** Author, tags, created date, question on answers, Clerk ID on users. None are defined today. (`database/*`)
-- [ ] **2.3 Use transactions for multi-step writes.** Creating a question also writes tags, an interaction and reputation. They should succeed or fail together. (`question.action.ts`)
-- [ ] **2.4 Soft-delete posts.** Mark a post as deleted and hide it. Do not remove the record.
-- [ ] **2.5 Change what account deletion does.** Anonymize the leaving user's posts. Never delete other people's answers on their questions. (`user.action.ts`)
-- [ ] **2.6 Make sign-up sync reliable.** Handle a Clerk user with no username, and make the webhook safe to receive twice. (`app/api/webhook/route.ts`)
-- [ ] **2.7 Count views honestly.** One view per user or session, not one per page load. (`interaction.action.ts, Votes.tsx`)
-- [ ] **2.8 Wire up or remove the Recommended filter.** The button is in the UI but nothing runs behind it. (`constants/filters.ts, home page`)
+- [x] **2.1 Move votes to their own collection.** One vote per user per post, enforced by a unique index, with up and down counts stored on the post. This fixes the "highest upvotes" sort, which sorts on the voter list today. (`database/*, answer.action.ts, user.action.ts`)
+- [x] **2.2 Add database indexes.** Author, tags, created date, question on answers, Clerk ID on users. None are defined today. (`database/*`)
+- [x] **2.3 Use transactions for multi-step writes.** Creating a question also writes tags, an interaction and reputation. They should succeed or fail together. (`question.action.ts`)
+- [x] **2.4 Soft-delete posts.** Mark a post as deleted and hide it. Do not remove the record.
+- [x] **2.5 Change what account deletion does.** Anonymize the leaving user's posts. Never delete other people's answers on their questions. (`user.action.ts`)
+- [x] **2.6 Make sign-up sync reliable.** Handle a Clerk user with no username, and make the webhook safe to receive twice. (`app/api/webhook/route.ts`)
+- [x] **2.7 Count views honestly.** One view per user or session, not one per page load. (`interaction.action.ts, Votes.tsx`)
+- [x] **2.8 Wire up or remove the Recommended filter.** The button is in the UI but nothing runs behind it. (`constants/filters.ts, home page`)
+
+Before deploying Phase 2 against an existing database, pause application writes and take a backup of `devflow`. Use a MongoDB replica set or sharded cluster for transactions. With the target `MONGODB_URL` exported, run `node scripts/migrate-votes.cjs`. The migration enforces uniqueness of Clerk IDs before moving votes. If duplicate accounts block that index, reconcile their ownership before retrying. Each post migrates in one transaction, so an interrupted run can resume. Start the new application after the migration succeeds. Rolling back to the array-based version requires the pre-migration data.
+
+The migration preserves existing reputation and cumulative views. New visits count once per signed-in account or anonymous tab session. Duplicate legacy voter entries collapse to one vote, with an upvote taking precedence when both directions exist. Run `npm run test:integrity` to exercise the migration and application against a disposable replica set.
 
 ### Phase 3: Core Q&A features
 Done when: The site does what people expect a Q&A site to do.
