@@ -4,7 +4,6 @@ import "server-only";
 import { listing } from "@/lib/action-schemas";
 
 import User from "@/database/user.model";
-import Tag from "@/database/tag.model";
 import { connectToDatabase } from "../mongoose";
 import {
   CreateUserParams,
@@ -20,7 +19,6 @@ import { FilterQuery } from "mongoose";
 import Answer from "@/database/answer.model";
 import { BadgeCriteriaType } from "@/types";
 import { assignBadges } from "../utils";
-import Interaction from "@/database/interaction.model";
 
 export async function createUser(userData: CreateUserParams) {
   try {
@@ -123,63 +121,16 @@ export async function deleteUser(params: DeleteUserParams) {
 
     const { clerkId } = params;
 
-    // Find the user by clerkId
     const user = await User.findOne({ clerkId });
-
-    if (!user) {
-      throw new Error("User not found.");
-    }
-
-    // get user question ids
-    // eslint-disable-next-line no-unused-vars
-    const userQuestionIds = await Question.find({ author: user._id }).distinct(
-      "_id"
-    );
-
-    // Delete all questions asked by the user
-    await Question.deleteMany({ author: user._id });
-
-    // TODO: Delete all user answers, comments etc.
-    await Answer.deleteMany({ author: user._id });
-
-    // Delete the answers created by other users on questions created by the user
-    await Answer.deleteMany({ question: { $in: userQuestionIds } });
-
-    // Remove user reference from upvotes and downvotes on questions
-    await Question.updateMany(
-      { upvotes: user._id },
-      { $pull: { upvotes: user._id } }
-    );
-
-    await Question.updateMany(
-      { downvotes: user._id },
-      { $pull: { downvotes: user._id } }
-    );
-
-    // Remove user reference from upvotes and downvotes on answers
-    await Answer.updateMany(
-      { upvotes: user._id },
-      { $pull: { upvotes: user._id } }
-    );
-
-    await Answer.updateMany(
-      { downvotes: user._id },
-      { $pull: { downvotes: user._id } }
-    );
-
-    // Delete interactions involving the user
-    await Interaction.deleteMany({ user: user._id });
-
-    // Update tags to remove references to the user's questions
-    await Tag.updateMany(
-      { questions: { $in: userQuestionIds } },
-      { $pull: { questions: { $in: userQuestionIds } } }
-    );
-
-    // Delete the user
-    const deletedUser = await User.findByIdAndDelete(user._id);
-
-    return deletedUser;
+    if (!user) return;
+    const anonymousId = `deleted-${user._id}`;
+    await User.updateOne({ _id: user._id, clerkId }, {
+      $set: {
+        deletedAt: new Date(), name: "Deleted user", clerkId: anonymousId, username: anonymousId,
+        email: `${anonymousId}@deleted.invalid`, picture: "/assets/icons/user.svg", saved: [],
+      },
+      $unset: { password: "", bio: "", location: "", portfolioWebsite: "" },
+    });
   } catch (error) {
     console.error("Error deleting user:", error);
     throw error;
