@@ -4,11 +4,9 @@ import { searchPattern } from "@/lib/search-pattern";
 import mongoose from "mongoose";
 import { applyVote } from "../votes";
 import * as input from "../action-schemas";
-import { limitSearch } from "@/lib/search-limit";
 import { limitRequest } from "../limits";
 
-import { requireClerkUserId, requireMongoUser } from "../session";
-import { connectToDatabase } from "../mongoose";
+import { requireMongoUser } from "../session";
 import Question from "@/database/question.model";
 import User from "@/database/user.model";
 import Tag from "@/database/tag.model";
@@ -17,12 +15,10 @@ import {
   DeleteQuestionParams,
   EditQuestionParams,
   QuestionVoteParams,
-  RecommendedParams,
 } from "./shared.types";
 import { revalidatePath } from "next/cache";
 import Answer from "@/database/answer.model";
 import Interaction from "@/database/interaction.model";
-import { FilterQuery } from "mongoose";
 
 export async function createQuestion(params: CreateQuestionParams) {
   const { _id: author } = await requireMongoUser();
@@ -104,78 +100,6 @@ export async function editQuestion(params: EditQuestionParams) {
     revalidatePath(path);
   } catch (error) {
     console.error("Error editing question:", error);
-    throw error;
-  }
-}
-
-export async function getRecommendedQuestions(params: RecommendedParams) {
-  const userId = await requireClerkUserId();
-  try {
-    await connectToDatabase();
-
-    const { page = 1, pageSize = 20, searchQuery } = input.listing.parse(params);
-    if (searchQuery) await limitSearch();
-
-    // find user
-    const user = await User.findOne({ clerkId: userId });
-
-    if (!user) {
-      throw new Error("user not found");
-    }
-
-    const skipAmount = (page - 1) * pageSize;
-
-    // Find the user's interactions
-    const userInteractions = await Interaction.find({ user: user._id })
-      .populate("tags")
-      .exec();
-
-    // Extract tags from user's interactions
-    const userTags = userInteractions.reduce((tags, interaction) => {
-      if (interaction.tags) {
-        tags = tags.concat(interaction.tags);
-      }
-      return tags;
-    }, []);
-
-    // Get distinct tag IDs from user's interactions
-    const distinctUserTagIds = [
-      ...new Set(userTags.map((tag: any) => tag._id)),
-    ];
-
-    const query: FilterQuery<typeof Question> = {
-      $and: [
-        { tags: { $in: distinctUserTagIds } }, // Questions with user's tags
-        { author: { $ne: user._id } }, // Exclude user's own questions
-      ],
-    };
-
-    if (searchQuery) {
-      query.$or = [
-        { title: { $regex: searchPattern(searchQuery), $options: "i" } },
-        { content: { $regex: searchPattern(searchQuery), $options: "i" } },
-      ];
-    }
-
-    const totalQuestions = await Question.countDocuments(query);
-
-    const recommendedQuestions = await Question.find(query)
-      .populate({
-        path: "tags",
-        model: Tag,
-      })
-      .populate({
-        path: "author",
-        model: User,
-      })
-      .skip(skipAmount)
-      .limit(pageSize);
-
-    const isNext = totalQuestions > skipAmount + recommendedQuestions.length;
-
-    return { questions: recommendedQuestions, isNext };
-  } catch (error) {
-    console.error("Error getting recommended questions:", error);
     throw error;
   }
 }
