@@ -119,3 +119,25 @@ test("Clerk replays and deletion preserve other contributors' answers", async ()
   assert.equal((await Question.findById(question._id).populate("author")).author.name, "Deleted user");
   assert.equal(String((await Answer.findById(answer._id)).author), String(other._id));
 });
+
+test("answer ranking uses vote totals and the viewer sees only their selections", async () => {
+  const { getAnswers } = require("../lib/data/answer");
+  const { viewerVotes } = require("../lib/data/votes");
+  const author = await User.create(profile("ranking-author"));
+  const question = await Question.create({ title: "Which answer?", content, author: author._id });
+  const low = await Answer.create({ question: question._id, content, author: author._id });
+  const high = await Answer.create({ question: question._id, content, author: author._id });
+  const first = await User.create(profile("ranking-first"));
+  const second = await User.create(profile("ranking-second"));
+  await applyVote("answer", String(high._id), first._id, "upvotes", false);
+  await applyVote("answer", String(high._id), second._id, "upvotes", false);
+  await applyVote("answer", String(low._id), second._id, "upvotes", false);
+  const query = { questionId: String(question._id), pageSize: 1 };
+  const highest = await getAnswers({ ...query, sortBy: "highestUpvotes" });
+  const lowest = await getAnswers({ ...query, sortBy: "lowestUpvotes" });
+  assert.equal(String(highest.answers[0]._id), String(high._id));
+  assert.equal(String(lowest.answers[0]._id), String(low._id));
+  assert.equal(highest.isNextAnswer, true);
+  const selections = await viewerVotes("answer", [high._id, low._id], first._id);
+  assert.deepEqual([...selections], [[String(high._id), 1]]);
+});
