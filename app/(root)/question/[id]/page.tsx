@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import { viewerVotes } from "@/lib/data/votes";
 import { avatarSource } from "@/lib/images";
 import Image from "next/image";
@@ -28,6 +29,7 @@ const Page = async (props: URLProps) => {
   }
 
   const result = await getQuestionById({ questionId: params.id });
+  if (!result) notFound();
 
   const directions = await viewerVotes("question", [params.id], mongoUser?._id);
 

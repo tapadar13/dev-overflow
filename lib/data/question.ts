@@ -77,6 +77,7 @@ export async function getQuestionById(params: GetQuestionByIdParams) {
     await connectToDatabase();
 
     const { questionId } = params;
+    if (!/^[a-f0-9]{24}$/i.test(questionId)) return null;
     const question = await Question.findById(questionId)
       .populate({
         path: "tags",
