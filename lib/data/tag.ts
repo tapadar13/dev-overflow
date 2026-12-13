@@ -143,10 +143,7 @@ export async function getQuestionsByTagId(params: GetQuestionsByTagIdParams) {
     const isNext = tag.questions.length > pageSize;
 
     // Extract the list of questions from the tag
-    const questions = tag.questions;
-
-    // Calculate the isNext indicator
-    // TODO:
+    const questions = tag.questions.slice(0, pageSize);
 
     return { tagTitle: tag.name, questions, isNext };
   } catch (error) {
