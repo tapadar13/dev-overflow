@@ -73,7 +73,7 @@ export async function getSavedQuestions(params: GetSavedQuestionsParams) {
         break;
 
       case "most_voted":
-        sortOptions = { upvotes: -1 };
+        sortOptions = { upvoteCount: -1, _id: 1 };
         break;
 
       case "most_viewed":

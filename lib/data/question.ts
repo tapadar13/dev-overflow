@@ -102,7 +102,7 @@ export async function getHotQuestions() {
 
     // Find top hot questions based on views and upvotes
     const hotQuestions = await Question.find({})
-      .sort({ views: -1, upvotes: -1 }) // Sort by views in descending order, then upvotes in descending order
+      .sort({ views: -1, upvoteCount: -1, _id: 1 }) // Sort by views in descending order, then upvotes in descending order
       .limit(5);
 
     return hotQuestions;

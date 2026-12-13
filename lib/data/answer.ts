@@ -22,10 +22,10 @@ export async function getAnswers(params: GetAnswersParams) {
 
     switch (sortBy) {
       case "highestUpvotes":
-        sortOptions = { upvotes: -1 };
+        sortOptions = { upvoteCount: -1, _id: 1 };
         break;
       case "lowestUpvotes":
-        sortOptions = { upvotes: 1 };
+        sortOptions = { upvoteCount: 1, _id: 1 };
         break;
       case "recent":
         sortOptions = { createdAt: -1 };
