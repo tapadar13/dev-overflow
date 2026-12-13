@@ -76,21 +76,14 @@ export async function deleteQuestion(params: DeleteQuestionParams) {
   try {
     const { questionId, path } = input.questionTarget.parse(params);
 
-    // Delete the question
-    const result = await Question.deleteOne({ _id: questionId, author });
-    if (!result.deletedCount) throw new Error("Question unavailable");
-
-    // Delete all answers associated with the question
-    await Answer.deleteMany({ question: questionId });
-
-    // Delete interactions related to the question
-    await Interaction.deleteMany({ question: questionId });
-
-    // Update tags to remove references to the deleted question
-    await Tag.updateMany(
-      { questions: questionId },
-      { $pull: { questions: questionId } }
-    );
+    await mongoose.connection.transaction(async (session) => {
+      const deletedAt = new Date();
+      const result = await Question.updateOne({ _id: questionId, author }, { $set: { deletedAt } }, { session });
+      if (!result.matchedCount) throw new Error("Question unavailable");
+      await Answer.updateMany({ question: questionId }, { $set: { deletedAt } }, { session });
+      await Tag.updateMany({ questions: questionId }, { $pull: { questions: questionId } }, { session });
+      await User.updateMany({ saved: questionId }, { $pull: { saved: questionId } }, { session });
+    });
 
     revalidatePath(path);
   } catch (error) {
