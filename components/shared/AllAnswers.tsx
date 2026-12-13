@@ -1,6 +1,6 @@
 import { viewerVotes } from "@/lib/data/votes";
 import { avatarSource } from "@/lib/images";
-import Link from "next/link";
+import AuthorLink from "@/components/shared/AuthorLink";
 import Image from "next/image";
 import Filter from "../shared/Filter";
 import ParseHTML from "../shared/ParseHTML";
@@ -48,8 +48,8 @@ const AllAnswers = async ({
         {result.answers.map((answer) => (
           <article key={answer._id} className="light-border border-b py-10">
             <div className="mb-8 flex flex-col-reverse justify-between gap-5 sm:flex-row sm:items-center sm:gap-2">
-              <Link
-                href={`/profile/${answer.author.clerkId}`}
+              <AuthorLink
+                clerkId={answer.author.clerkId}
                 className="flex flex-1 items-start gap-1 sm:items-center"
               >
                 <Image
@@ -69,7 +69,7 @@ const AllAnswers = async ({
                     {formatDate(answer.createdAt)}
                   </p>
                 </div>
-              </Link>
+              </AuthorLink>
               <div className="flex justify-end">
                 <Votes
                   type="Answer"

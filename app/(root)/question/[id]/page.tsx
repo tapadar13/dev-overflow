@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { viewerVotes } from "@/lib/data/votes";
 import { avatarSource } from "@/lib/images";
 import Image from "next/image";
-import Link from "next/link";
+import AuthorLink from "@/components/shared/AuthorLink";
 
 import { Metric } from "@/components/shared/Generic";
 import RenderTag from "@/components/shared/RenderTag";
@@ -37,8 +37,8 @@ const Page = async (props: URLProps) => {
     <>
       <div className="flex-start w-full flex-col">
         <div className="flex w-full flex-col-reverse justify-between gap-5 sm:flex-row sm:items-center sm:gap-2">
-          <Link
-            href={`/profile/${result.author.clerkId}`}
+          <AuthorLink
+            clerkId={result.author.clerkId}
             className="flex items-center justify-start gap-1"
           >
             <Image
@@ -51,7 +51,7 @@ const Page = async (props: URLProps) => {
             <p className="paragraph-semibold text-dark300_light700">
               {result.author.name}
             </p>
-          </Link>
+          </AuthorLink>
           <div className="flex justify-end">
             <Votes
               type="Question"
