@@ -1,6 +1,7 @@
 "use server";
 
 import { searchPattern } from "@/lib/search-pattern";
+import mongoose from "mongoose";
 import { applyVote } from "../votes";
 import * as input from "../action-schemas";
 import { limitSearch } from "@/lib/search-limit";
@@ -29,41 +30,22 @@ export async function createQuestion(params: CreateQuestionParams) {
   try {
     const { title, content, tags, path } = input.createQuestion.parse(params);
 
-    // Create the question
-    const question = await Question.create({
-      title,
-      content,
-      author,
+    await mongoose.connection.transaction(async (session) => {
+      const question = new Question({ title, content, author });
+      const tagIds: mongoose.Types.ObjectId[] = [];
+      for (const name of tags) {
+        const tag = await Tag.findOneAndUpdate(
+          { name: { $regex: new RegExp(`^${searchPattern(name)}$`, "i") } },
+          { $setOnInsert: { name }, $addToSet: { questions: question._id } },
+          { upsert: true, new: true, session }
+        );
+        if (!tagIds.some((id) => id.equals(tag._id))) tagIds.push(tag._id);
+      }
+      question.tags = tagIds;
+      await question.save({ session });
+      await Interaction.create([{ user: author, action: "ask_question", question: question._id, tags: tagIds }], { session });
+      await User.updateOne({ _id: author }, { $inc: { reputation: 5 } }, { session });
     });
-
-    const tagDocuments = [];
-
-    // Create or retrieve tag documents
-    for (const tag of tags) {
-      const existingTag = await Tag.findOneAndUpdate(
-        { name: { $regex: new RegExp(`^${searchPattern(tag)}$`, "i") } },
-        { $setOnInsert: { name: tag }, $push: { questions: question._id } },
-        { upsert: true, new: true }
-      );
-
-      tagDocuments.push(existingTag._id);
-    }
-
-    // Update the question's tags field using $push and $each
-    await Question.findByIdAndUpdate(question._id, {
-      $push: { tags: { $each: tagDocuments } },
-    });
-
-    // Create an Interaction record for the user's ask_question action
-    await Interaction.create({
-      user: author,
-      action: "ask_question",
-      question: question._id,
-      tags: tagDocuments,
-    });
-
-    // Increment author's reputation by +5 for creating a question
-    await User.findByIdAndUpdate(author, { $inc: { reputation: 5 } });
 
     revalidatePath(path);
   } catch (error) {
