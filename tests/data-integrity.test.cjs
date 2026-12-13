@@ -101,3 +101,21 @@ test("repeat guest and member visits count once per identity", async () => {
   assert.equal(await recordQuestionView(id, "member:" + member._id, member._id), false);
   assert.equal((await Question.findById(id)).views, 2);
 });
+
+test("Clerk replays and deletion preserve other contributors' answers", async () => {
+  const member = profile("clerk-replay");
+  const change = { type: "sync", clerkId: member.clerkId, profile: member, updatedAtMs: 2 };
+  await Promise.all([syncClerkUser(change), syncClerkUser(change)]);
+  await syncClerkUser({ ...change, updatedAtMs: 1, profile: { ...member, name: "Stale" } });
+  const author = await User.findOne({ clerkId: member.clerkId });
+  assert.equal(author.name, member.name);
+  const other = await User.create(profile("other-contributor"));
+  const question = await Question.create({ title: "Keep this discussion", content, author: author._id });
+  const answer = await Answer.create({ question: question._id, content, author: other._id });
+  await syncClerkUser({ type: "delete", clerkId: member.clerkId });
+  await syncClerkUser({ type: "delete", clerkId: member.clerkId });
+  await syncClerkUser(change);
+  assert.equal(await User.findOne({ clerkId: member.clerkId }), null);
+  assert.equal((await Question.findById(question._id).populate("author")).author.name, "Deleted user");
+  assert.equal(String((await Answer.findById(answer._id)).author), String(other._id));
+});
