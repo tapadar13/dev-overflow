@@ -1,5 +1,6 @@
 "use server";
 
+import { canonicalTag } from "../tags";
 import { searchPattern } from "@/lib/search-pattern";
 import * as input from "../action-schemas";
 import { limitRequest } from "../limits";
@@ -23,6 +24,7 @@ export async function globalSearch(params: SearchParams) {
     const { query, type } = input.search.parse(params);
     const regexQuery = { $regex: searchPattern(query), $options: "i" };
 
+    const tagQuery = { $regex: searchPattern(canonicalTag(query)), $options: "i" };
     let results = [];
 
     const modelsAndTypes = [
@@ -38,7 +40,7 @@ export async function globalSearch(params: SearchParams) {
       // If no type is specified, search in all models
       for (const { model, searchField, type } of modelsAndTypes) {
         const queryResults = await model
-          .find({ [searchField]: regexQuery, ...(type === "user" && { deletedAt: null }) })
+          .find({ [searchField]: type === "tag" ? tagQuery : regexQuery, ...(type === "user" && { deletedAt: null }) })
           .limit(2);
 
         results.push(
@@ -66,7 +68,7 @@ export async function globalSearch(params: SearchParams) {
       }
 
       const queryResults = await modelInfo.model
-        .find({ [modelInfo.searchField]: regexQuery, ...(type === "user" && { deletedAt: null }) })
+        .find({ [modelInfo.searchField]: type === "tag" ? tagQuery : regexQuery, ...(type === "user" && { deletedAt: null }) })
         .limit(8);
 
       results = queryResults.map((item) => ({

@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useAuth } from "@clerk/nextjs";
 
+import { questionUrl } from "@/lib/question-url";
 import GlobalFilters from "./GlobalFilters";
 import { globalSearch } from "@/lib/actions/general.action";
 import { ReloadIcon } from "@radix-ui/react-icons";
@@ -55,10 +56,10 @@ const GlobalResult = () => {
     );
   }
 
-  const renderLink = (type: string, id: string) => {
+  const renderLink = (type: string, id: string, title: string) => {
     switch (type) {
       case "question":
-        return `/question/${id}`;
+        return questionUrl(id, title);
       case "answer":
         return `/question/${id}`;
       case "user":
@@ -92,7 +93,7 @@ const GlobalResult = () => {
             {result.length > 0 ? (
               result.map((item: any, index: number) => (
                 <Link
-                  href={renderLink(item.type, item.id)}
+                  href={renderLink(item.type, item.id, item.title)}
                   key={item.type + item.id + index}
                   className="flex w-full cursor-pointer items-start gap-3 px-5 py-2.5 hover:bg-light-700/50 dark:hover:bg-dark-500/50"
                 >
