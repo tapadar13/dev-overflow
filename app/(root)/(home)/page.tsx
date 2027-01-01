@@ -56,7 +56,7 @@ async function Home(props: SearchParamsProps) {
               title={question.title}
               tags={question.tags}
               author={question.author}
-              upvotes={question.upvoteCount}
+              upvotes={question.upvoteCount - question.downvoteCount}
               views={question.views}
               accepted={Boolean(question.acceptedAnswer)} answers={question.answers}
               createdAt={question.createdAt}
