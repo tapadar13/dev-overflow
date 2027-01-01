@@ -4,9 +4,10 @@ import { z } from "zod";
 import Image from "next/image";
 import { useForm } from "react-hook-form";
 import { usePathname } from "next/navigation";
-import { Editor } from "@tinymce/tinymce-react";
+import { useDraft } from "./useDraft";
+import MarkdownEditor from "./MarkdownEditor";
 import { zodResolver } from "@hookform/resolvers/zod";
-import React, { useRef, useState } from "react";
+import React, { useState } from "react";
 
 import {
   Form,
@@ -16,7 +17,6 @@ import {
   FormMessage,
 } from "../ui/form";
 import { Button } from "../ui/button";
-import { useTheme } from "@/context/ThemeProvider";
 import { AnswerSchema } from "@/lib/validations";
 import { createAnswer } from "@/lib/actions/answer.action";
 import { ReloadIcon } from "@radix-ui/react-icons";
@@ -30,8 +30,6 @@ interface Props {
 
 const Answer = ({ question, questionId, isSignedIn }: Props) => {
   const pathname = usePathname();
-  const { mode } = useTheme();
-  const editorRef = useRef(null);
   const [submitting, setSubmitting] = useState(false);
   const [aiSubmitting, setAiSubmitting] = useState(false);
 
@@ -41,6 +39,8 @@ const Answer = ({ question, questionId, isSignedIn }: Props) => {
       answer: "",
     },
   });
+
+  const clearDraft = useDraft(form, "answer:" + questionId);
 
   const handleCreateAnswer = async (values: z.infer<typeof AnswerSchema>) => {
     if (!isSignedIn)
@@ -58,10 +58,7 @@ const Answer = ({ question, questionId, isSignedIn }: Props) => {
       });
 
       form.reset();
-      if (editorRef.current) {
-        const editor = editorRef.current as any;
-        editor.setContent("");
-      }
+      clearDraft();
 
       toast({
         title: "Answer Posted",
@@ -100,13 +97,7 @@ const Answer = ({ question, questionId, isSignedIn }: Props) => {
       if (!response.ok) throw new Error("AI request failed");
       const aiAnswer = await response.json();
 
-      // Convert plain text to HTML format
-      const formattedAnswer = aiAnswer.reply.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br />");
-
-      if (editorRef.current) {
-        const editor = editorRef.current as any;
-        editor.setContent(formattedAnswer);
-      }
+      form.setValue("answer", aiAnswer.reply, { shouldDirty: true });
 
       toast({
         title: "AI Answer Generated",
@@ -161,50 +152,12 @@ const Answer = ({ question, questionId, isSignedIn }: Props) => {
           onSubmit={form.handleSubmit(handleCreateAnswer)}
         >
           <FormField
-            key={mode}
             control={form.control}
             name="answer"
             render={({ field }) => (
               <FormItem className="flex w-full flex-col gap-3">
                 <FormControl className="mt-3.5">
-                  <Editor
-                    apiKey={process.env.NEXT_PUBLIC_TINY_EDITOR_API_KEY}
-                    onInit={(evt, editor) =>
-                      // @ts-ignore
-                      (editorRef.current = editor)
-                    }
-                    onEditorChange={(content) => field.onChange(content)}
-                    onBlur={field.onBlur}
-                    init={{
-                      height: 350,
-                      menubar: false,
-                      skin: mode === "dark" ? "oxide-dark" : "oxide",
-                      content_css: mode === "dark" ? "dark" : "light",
-                      plugins: [
-                        "advlist",
-                        "autolink",
-                        "lists",
-                        "link",
-                        "image",
-                        "charmap",
-                        "preview",
-                        "anchor",
-                        "searchreplace",
-                        "visualblocks",
-                        "codesample",
-                        "fullscreen",
-                        "insertdatetime",
-                        "media",
-                        "table",
-                      ],
-                      toolbar:
-                        "undo redo | blocks | " +
-                        "codesample | bold italic forecolor | alignleft aligncenter | " +
-                        "alignright alignjustify | bullist numlist",
-                      content_style:
-                        "body { font-family: Inter; font-size:16px;}",
-                    }}
-                  />
+                  <MarkdownEditor value={field.value} onChange={field.onChange} />
                 </FormControl>
                 <FormMessage />
               </FormItem>

@@ -18,6 +18,7 @@ const QuestionSchema = new Schema({
     type: String,
     required: true,
   },
+  markdown: String,
   content: {
     type: String,
     required: true,

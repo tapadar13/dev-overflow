@@ -21,6 +21,7 @@ const AnswerSchema = new Schema({
     ref: "Question",
     required: true,
   },
+  markdown: String,
   content: {
     type: String,
     required: true,

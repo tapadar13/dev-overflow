@@ -1,5 +1,7 @@
 "use server";
 
+import { postBody } from "../post-body";
+import { revise } from "../revise";
 import mongoose from "mongoose";
 import { applyVote } from "../votes";
 import * as input from "../action-schemas";
@@ -20,7 +22,7 @@ export async function createAnswer(params: CreateAnswerParams) {
     const { content, question, path } = input.createAnswer.parse(params);
 
     await mongoose.connection.transaction(async (session) => {
-      const answer = new Answer({ content, author, question });
+      const answer = new Answer({ ...postBody(content), author, question });
       const parent = await Question.findByIdAndUpdate(question,
         { $push: { answers: answer._id } }, { new: true, session });
       if (!parent) throw new Error("Question unavailable");
@@ -88,5 +90,13 @@ export async function chooseAnswer(data: { answerId: string; path: string; remov
       ...(remove && { acceptedAnswer: answer._id }),
     }, { $set: { acceptedAnswer: remove ? null : answer._id } }, { session }).orFail();
   });
+  revalidatePath(path);
+}
+
+export async function editAnswer(params: { answerId: string; content: string; path: string }) {
+  const { _id: author } = await requireMongoUser();
+  await limitRequest("editAnswer", String(author), 10, 50);
+  const { answerId, path, content } = input.editAnswer.parse(params);
+  await revise("answer", answerId, author, postBody(content));
   revalidatePath(path);
 }
