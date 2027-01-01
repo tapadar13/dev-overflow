@@ -1,3 +1,4 @@
+import { canonicalTag } from "../tags";
 import { searchPattern } from "@/lib/search-pattern";
 import { limitSearch } from "@/lib/search-limit";
 import "server-only";
@@ -28,7 +29,7 @@ export async function getAllTags(params: GetAllTagsParams) {
     const query: FilterQuery<typeof Tag> = {};
 
     if (searchQuery) {
-      query.$or = [{ name: { $regex: new RegExp(searchPattern(searchQuery), "i") } }];
+      query.$or = [{ name: { $regex: new RegExp(searchPattern(canonicalTag(searchQuery)), "i") } }];
     }
 
     const totalTags = await Tag.countDocuments(query);
@@ -96,7 +97,7 @@ export async function getQuestionsByTagId(params: GetQuestionsByTagIdParams) {
     const skipAmount = (page - 1) * pageSize;
 
     // Create a filter for the tag by ID
-    const tagFilter: FilterQuery<ITag> = { _id: tagId };
+    const tagFilter: FilterQuery<ITag> = { $or: [{ _id: tagId }, { previousIds: tagId }] };
 
     // Find the tag by ID and populate the questions field
     const tag = await Tag.findOne(tagFilter).populate({

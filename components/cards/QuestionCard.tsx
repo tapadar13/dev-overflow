@@ -1,3 +1,4 @@
+import { questionUrl } from "@/lib/question-url";
 import { avatarSource } from "@/lib/images";
 import Link from "next/link";
 import RenderTag from "../shared/RenderTag";
@@ -22,6 +23,7 @@ export interface QuestionProps {
   };
   upvotes: number;
   views: number;
+  accepted: boolean;
   answers: Array<object>;
   createdAt: Date;
 }
@@ -34,6 +36,7 @@ const QuestionCard = ({
   author,
   upvotes,
   views,
+  accepted,
   answers,
   createdAt,
 }: QuestionProps) => {
@@ -46,7 +49,8 @@ const QuestionCard = ({
           <span className="subtle-regular text-dark400_light700 line-clamp-1 flex sm:hidden">
             {getTimeStamp(createdAt)}
           </span>
-          <Link href={`/question/${_id}`}>
+          <Link href={questionUrl(_id, title)}>
+            {accepted && <span className="text-sm font-semibold text-green-600">✓ Accepted</span>}
             <h3 className="sm:h3-semibold base-semibold text-dark200_light900 line-clamp-1 flex-1">
               {title}
             </h3>

@@ -18,6 +18,7 @@ const QuestionSchema = new Schema({
     type: String,
     required: true,
   },
+  markdown: String,
   content: {
     type: String,
     required: true,
@@ -39,6 +40,8 @@ const QuestionSchema = new Schema({
     ref: "User",
     required: true,
   },
+  followers: [{ type: Schema.Types.ObjectId, ref: "User" }],
+  acceptedAnswer: { type: Schema.Types.ObjectId, ref: "Answer", default: null },
   answers: [
     {
       type: Schema.Types.ObjectId,

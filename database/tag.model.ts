@@ -15,6 +15,7 @@ const TagSchema = new Schema({
     unique: true,
   },
   description: String,
+  previousIds: [Schema.Types.ObjectId],
   questions: [
     {
       type: Schema.Types.ObjectId,

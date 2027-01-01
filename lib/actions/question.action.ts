@@ -1,6 +1,10 @@
+
 "use server";
 
+import { canonicalTag, tagDescription } from "../tags";
 import { searchPattern } from "@/lib/search-pattern";
+import { postBody } from "../post-body";
+import { revise } from "../revise";
 import mongoose from "mongoose";
 import { applyVote } from "../votes";
 import * as input from "../action-schemas";
@@ -27,12 +31,13 @@ export async function createQuestion(params: CreateQuestionParams) {
     const { title, content, tags, path } = input.createQuestion.parse(params);
 
     await mongoose.connection.transaction(async (session) => {
-      const question = new Question({ title, content, author });
+      const question = new Question({ title, ...postBody(content), author });
       const tagIds: mongoose.Types.ObjectId[] = [];
-      for (const name of tags) {
+      for (const name of new Set(tags.map(canonicalTag))) {
+        if (!name) throw new Error("Empty tag");
         const tag = await Tag.findOneAndUpdate(
           { name: { $regex: new RegExp(`^${searchPattern(name)}$`, "i") } },
-          { $setOnInsert: { name }, $addToSet: { questions: question._id } },
+          { $setOnInsert: { name, description: tagDescription(name) }, $addToSet: { questions: question._id } },
           { upsert: true, new: true, session }
         );
         if (!tagIds.some((id) => id.equals(tag._id))) tagIds.push(tag._id);
@@ -94,8 +99,7 @@ export async function editQuestion(params: EditQuestionParams) {
   try {
     const { questionId, title, content, path } = input.editQuestion.parse(params);
 
-    const result = await Question.updateOne({ _id: questionId, author }, { title, content });
-    if (!result.matchedCount) throw new Error("Question unavailable");
+    await revise("question", questionId, author, { title, ...postBody(content) });
 
     revalidatePath(path);
   } catch (error) {
