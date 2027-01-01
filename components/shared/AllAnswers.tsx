@@ -1,3 +1,4 @@
+import Comments from "@/components/shared/Comments";
 import EditAnswer from "../forms/EditAnswer";
 import { editSource } from "@/lib/post-body";
 import History from "@/components/shared/History";
@@ -95,6 +96,7 @@ const AllAnswers = async ({
             {viewerId && String(viewerId) === String(answer.author._id) &&
               <EditAnswer answerId={String(answer._id)} source={editSource(answer)} />}
             <History kind="answer" post={String(answer._id)} />
+            <Comments kind="answer" post={String(answer._id)} viewer={viewerId?.toString()} />
           </article>
         ))}
       </div>
