@@ -1,5 +1,6 @@
 "use server";
 
+import { revise } from "../revise";
 import mongoose from "mongoose";
 import { applyVote } from "../votes";
 import * as input from "../action-schemas";
@@ -88,5 +89,13 @@ export async function chooseAnswer(data: { answerId: string; path: string; remov
       ...(remove && { acceptedAnswer: answer._id }),
     }, { $set: { acceptedAnswer: remove ? null : answer._id } }, { session }).orFail();
   });
+  revalidatePath(path);
+}
+
+export async function editAnswer(params: { answerId: string; content: string; path: string }) {
+  const { _id: author } = await requireMongoUser();
+  await limitRequest("editAnswer", String(author), 10, 50);
+  const { answerId, path, content } = input.editAnswer.parse(params);
+  await revise("answer", answerId, author, { content });
   revalidatePath(path);
 }

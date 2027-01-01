@@ -20,3 +20,5 @@ export const listing = z.object({
   filter: z.string().max(50).optional(),
 });
 export const search = z.object({ query: z.string().trim().min(1).max(128), type: z.string().max(32).nullish() });
+
+export const editAnswer = answerTarget.extend({ content: createAnswer.shape.content });
