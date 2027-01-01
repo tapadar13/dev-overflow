@@ -1,5 +1,6 @@
 "use client";
 
+import { questionUrl } from "@/lib/question-url";
 import React, { useState } from "react";
 import { useDraft } from "./useDraft";
 import MarkdownEditor from "./MarkdownEditor";
@@ -68,7 +69,7 @@ const Question = ({ type, questionDetails }: Props) => {
         });
 
         clearDraft();
-        router.push(`/question/${parsedQuestionDetails._id}`);
+        router.push(questionUrl(parsedQuestionDetails._id, values.title));
       } else {
         // make an async call to API - create a question
         // contain all form data
