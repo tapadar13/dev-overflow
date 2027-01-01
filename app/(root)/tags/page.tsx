@@ -1,3 +1,4 @@
+import { tagDescription } from "@/lib/tags";
 import Follow from "@/components/shared/Follow";
 import { auth } from "@clerk/nextjs/server";
 import { getUserById } from "@/lib/data/user";
@@ -48,7 +49,7 @@ const Page = async (props: SearchParamsProps) => {
           result.tags.map((tag) => (
             <article key={String(tag._id)} className="background-light900_dark200 light-border text-dark400_light700 flex w-full flex-col rounded-xl border p-6 sm:w-[260px]">
               <Link href={`/tags/${tag._id}`} className="paragraph-semibold text-dark300_light900">{tag.name}</Link>
-              <p className="my-3 flex-1 text-sm">{tag.description || `Questions about using and troubleshooting ${tag.name}.`}</p>
+              <p className="my-3 flex-1 text-sm">{tag.description || tagDescription(tag.name) || `Questions about using and troubleshooting ${tag.name}.`}</p>
               <div className="flex items-center justify-between text-sm">
                 <span>{tag.questions.length} {tag.questions.length === 1 ? "question" : "questions"}</span>
                 <Follow kind="tag" target={String(tag._id)}
