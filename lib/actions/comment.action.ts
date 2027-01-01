@@ -19,3 +19,14 @@ export async function addComment(input: z.infer<typeof target>, text: string) {
   await Comment.create({ kind, post, author, body });
   revalidatePath("/question/" + (parent.question ?? parent._id));
 }
+
+export async function removeComment(commentId: string) {
+  const { _id: author } = await requireMongoUser();
+  await limitRequest("removeComment", String(author), 15, 75);
+  const comment = await Comment.findOneAndUpdate(
+    { _id: id.parse(commentId), author, deletedAt: null }, { deletedAt: new Date() }
+  ).orFail();
+  const question = comment.kind === "answer"
+    ? (await Answer.findById(comment.post))?.question : comment.post;
+  if (question) revalidatePath("/question/" + question);
+}
