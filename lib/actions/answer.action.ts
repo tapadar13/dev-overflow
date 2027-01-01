@@ -65,6 +65,8 @@ export async function deleteAnswer(params: DeleteAnswerParams) {
         { _id: answerId, author }, { $set: { deletedAt: new Date() } }, { session }
       );
       if (!answer) throw new Error("Answer unavailable");
+      await Question.updateOne({ _id: answer.question, acceptedAnswer: answer._id },
+        { $unset: { acceptedAnswer: 1 } }, { session });
       await Question.updateOne({ _id: answer.question }, { $pull: { answers: answer._id } }, { session });
     });
 

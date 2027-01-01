@@ -39,6 +39,7 @@ const QuestionSchema = new Schema({
     ref: "User",
     required: true,
   },
+  acceptedAnswer: { type: Schema.Types.ObjectId, ref: "Answer", default: null },
   answers: [
     {
       type: Schema.Types.ObjectId,
