@@ -2,6 +2,7 @@
 "use server";
 
 import { searchPattern } from "@/lib/search-pattern";
+import { postBody } from "../post-body";
 import { revise } from "../revise";
 import mongoose from "mongoose";
 import { applyVote } from "../votes";
@@ -29,7 +30,7 @@ export async function createQuestion(params: CreateQuestionParams) {
     const { title, content, tags, path } = input.createQuestion.parse(params);
 
     await mongoose.connection.transaction(async (session) => {
-      const question = new Question({ title, content, author });
+      const question = new Question({ title, ...postBody(content), author });
       const tagIds: mongoose.Types.ObjectId[] = [];
       for (const name of tags) {
         const tag = await Tag.findOneAndUpdate(
@@ -96,7 +97,7 @@ export async function editQuestion(params: EditQuestionParams) {
   try {
     const { questionId, title, content, path } = input.editQuestion.parse(params);
 
-    await revise("question", questionId, author, { title, content });
+    await revise("question", questionId, author, { title, ...postBody(content) });
 
     revalidatePath(path);
   } catch (error) {
