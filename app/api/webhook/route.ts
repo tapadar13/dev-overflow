@@ -1,8 +1,8 @@
+import { clerkProfile } from "@/lib/clerk-profile";
 /* eslint-disable camelcase */
 import { Webhook } from "svix";
-import { headers } from "next/headers";
 import { WebhookEvent } from "@clerk/nextjs/server";
-import { createUser, updateUser, deleteUser } from "@/lib/data/user";
+import { syncClerkUser } from "@/lib/data/clerk-sync";
 import { NextResponse } from "next/server";
 
 export async function POST(req: Request) {
@@ -15,7 +15,7 @@ export async function POST(req: Request) {
   }
 
   // Get the headers
-  const headerPayload = await headers();
+  const headerPayload = req.headers;
   const svix_id = headerPayload.get("svix-id");
   const svix_timestamp = headerPayload.get("svix-timestamp");
   const svix_signature = headerPayload.get("svix-signature");
@@ -28,8 +28,7 @@ export async function POST(req: Request) {
   }
 
   // Get the body
-  const payload = await req.json();
-  const body = JSON.stringify(payload);
+  const body = await req.text();
 
   // Create a new Svix instance with your secret.
   const wh = new Webhook(WEBHOOK_SECRET);
@@ -50,52 +49,12 @@ export async function POST(req: Request) {
     });
   }
 
-  // Get the ID and type
-  //   const { id } = evt.data;
-  const eventType = evt.type;
-
-  if (eventType === "user.created") {
-    const { id, email_addresses, image_url, username, first_name, last_name } =
-      evt.data;
-
-    const mongoUser = await createUser({
-      clerkId: id,
-      name: `${first_name}${last_name ? ` ${last_name}` : ""}`,
-      username: username!,
-      email: email_addresses[0].email_address,
-      picture: image_url,
-    });
-
-    return NextResponse.json({ message: "OK", user: mongoUser });
+  if (evt.type === "user.created" || evt.type === "user.updated") {
+    const profile = clerkProfile(evt.data);
+    await syncClerkUser({ type: "sync", clerkId: profile.clerkId, profile, updatedAtMs: evt.data.updated_at });
   }
-
-  if (eventType === "user.updated") {
-    const { id, email_addresses, image_url, username, first_name, last_name } =
-      evt.data;
-
-    const updatedUser = await updateUser({
-      clerkId: id,
-      updateData: {
-        name: `${first_name}${last_name ? ` ${last_name}` : ""}`,
-        username: username!,
-        email: email_addresses[0].email_address,
-        picture: image_url,
-      },
-      path: `/profile/${id}`,
-    });
-
-    return NextResponse.json({ message: "OK", user: updatedUser });
+  if (evt.type === "user.deleted" && evt.data.id) {
+    await syncClerkUser({ type: "delete", clerkId: evt.data.id });
   }
-
-  if (eventType === "user.deleted") {
-    const { id } = evt.data;
-
-    const deletedUser = await deleteUser({
-      clerkId: id!,
-    });
-
-    return NextResponse.json({ message: "OK", user: deletedUser });
-  }
-
   return NextResponse.json({ message: "OK" });
 }

@@ -40,6 +40,9 @@ const InteractionSchema = new Schema({
   },
 });
 
+InteractionSchema.index({ user: 1, action: 1, question: 1 });
+InteractionSchema.index({ question: 1 });
+
 const Interaction =
   models.Interaction || model("Interaction", InteractionSchema);
 

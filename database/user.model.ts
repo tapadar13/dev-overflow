@@ -17,6 +17,7 @@ export interface IUser extends Document {
 
 const UserSchema = new Schema({
   clerkId: {
+    unique: true,
     type: String,
     required: true,
   },
@@ -50,6 +51,7 @@ const UserSchema = new Schema({
   portfolioWebsite: {
     type: String,
   },
+  deletedAt: { type: Date, default: null },
   reputation: { type: Number, default: 0 },
   saved: [{ type: Schema.Types.ObjectId, ref: "Question" }],
   joinedAt: {
@@ -57,6 +59,9 @@ const UserSchema = new Schema({
     default: Date.now,
   },
 });
+
+UserSchema.index({ joinedAt: -1 });
+UserSchema.index({ reputation: -1 });
 
 const User = models.User || model("User", UserSchema);
 

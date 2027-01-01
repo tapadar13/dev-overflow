@@ -4,11 +4,8 @@ import "server-only";
 import { listing } from "@/lib/action-schemas";
 
 import User from "@/database/user.model";
-import Tag from "@/database/tag.model";
 import { connectToDatabase } from "../mongoose";
 import {
-  CreateUserParams,
-  DeleteUserParams,
   GetAllUsersParams,
   GetUserByIdParams,
   GetUserStatsParams,
@@ -20,19 +17,6 @@ import { FilterQuery } from "mongoose";
 import Answer from "@/database/answer.model";
 import { BadgeCriteriaType } from "@/types";
 import { assignBadges } from "../utils";
-import Interaction from "@/database/interaction.model";
-
-export async function createUser(userData: CreateUserParams) {
-  try {
-    await connectToDatabase();
-
-    const newUser = await User.create(userData);
-    return newUser;
-  } catch (error) {
-    console.error("Error creating user:", error);
-    throw error;
-  }
-}
 
 export async function getAllUsers(params: GetAllUsersParams) {
   try {
@@ -44,7 +28,7 @@ export async function getAllUsers(params: GetAllUsersParams) {
     // Calculate the number of posts to skip based on the page number and page size.
     const skipAmount = (page - 1) * pageSize;
 
-    const query: FilterQuery<typeof User> = {};
+    const query: FilterQuery<typeof User> = { deletedAt: null };
 
     if (searchQuery) {
       query.$or = [
@@ -92,7 +76,7 @@ export async function getUserById(params: GetUserByIdParams) {
     await connectToDatabase();
 
     const { userId } = params;
-    const user = await User.findOne({ clerkId: userId });
+    const user = await User.findOne({ clerkId: userId, deletedAt: null });
     return user;
   } catch (error) {
     console.error("Error getting user by ID:", error);
@@ -106,7 +90,7 @@ export async function updateUser(params: UpdateUserParams) {
 
     const { clerkId, updateData, path } = params;
 
-    await User.findOneAndUpdate({ clerkId }, updateData, {
+    await User.findOneAndUpdate({ clerkId, deletedAt: null }, updateData, {
       new: true,
     });
 
@@ -117,86 +101,15 @@ export async function updateUser(params: UpdateUserParams) {
   }
 }
 
-export async function deleteUser(params: DeleteUserParams) {
-  try {
-    await connectToDatabase();
-
-    const { clerkId } = params;
-
-    // Find the user by clerkId
-    const user = await User.findOne({ clerkId });
-
-    if (!user) {
-      throw new Error("User not found.");
-    }
-
-    // get user question ids
-    // eslint-disable-next-line no-unused-vars
-    const userQuestionIds = await Question.find({ author: user._id }).distinct(
-      "_id"
-    );
-
-    // Delete all questions asked by the user
-    await Question.deleteMany({ author: user._id });
-
-    // TODO: Delete all user answers, comments etc.
-    await Answer.deleteMany({ author: user._id });
-
-    // Delete the answers created by other users on questions created by the user
-    await Answer.deleteMany({ question: { $in: userQuestionIds } });
-
-    // Remove user reference from upvotes and downvotes on questions
-    await Question.updateMany(
-      { upvotes: user._id },
-      { $pull: { upvotes: user._id } }
-    );
-
-    await Question.updateMany(
-      { downvotes: user._id },
-      { $pull: { downvotes: user._id } }
-    );
-
-    // Remove user reference from upvotes and downvotes on answers
-    await Answer.updateMany(
-      { upvotes: user._id },
-      { $pull: { upvotes: user._id } }
-    );
-
-    await Answer.updateMany(
-      { downvotes: user._id },
-      { $pull: { downvotes: user._id } }
-    );
-
-    // Delete interactions involving the user
-    await Interaction.deleteMany({ user: user._id });
-
-    // Update tags to remove references to the user's questions
-    await Tag.updateMany(
-      { questions: { $in: userQuestionIds } },
-      { $pull: { questions: { $in: userQuestionIds } } }
-    );
-
-    // Delete the user
-    const deletedUser = await User.findByIdAndDelete(user._id);
-
-    return deletedUser;
-  } catch (error) {
-    console.error("Error deleting user:", error);
-    throw error;
-  }
-}
-
 export async function getUserInfo(params: GetUserByIdParams) {
   try {
     await connectToDatabase();
 
     const { userId } = params;
 
-    const user = await User.findOne({ clerkId: userId });
+    const user = await User.findOne({ clerkId: userId, deletedAt: null });
 
-    if (!user) {
-      throw new Error("User not found");
-    }
+    if (!user) return null;
 
     const totalQuestions = await Question.countDocuments({ author: user._id });
     const totalAnswers = await Answer.countDocuments({ author: user._id });
@@ -206,15 +119,9 @@ export async function getUserInfo(params: GetUserByIdParams) {
         $match: { author: user._id },
       },
       {
-        $project: {
-          _id: 0,
-          upvotes: { $size: "$upvotes" },
-        },
-      },
-      {
         $group: {
           _id: null,
-          totalUpvotes: { $sum: "$upvotes" },
+          totalUpvotes: { $sum: "$upvoteCount" },
         },
       },
     ]);
@@ -224,15 +131,9 @@ export async function getUserInfo(params: GetUserByIdParams) {
         $match: { author: user._id },
       },
       {
-        $project: {
-          _id: 0,
-          upvotes: { $size: "$upvotes" },
-        },
-      },
-      {
         $group: {
           _id: null,
-          totalUpvotes: { $sum: "$upvotes" },
+          totalUpvotes: { $sum: "$upvoteCount" },
         },
       },
     ]);
@@ -298,7 +199,7 @@ export async function getUserQuestions(params: GetUserStatsParams) {
     const totalQuestions = await Question.countDocuments({ author: userId });
 
     const userQuestions = await Question.find({ author: userId })
-      .sort({ createdAt: -1, views: -1, upvotes: -1 })
+      .sort({ createdAt: -1, views: -1, upvoteCount: -1, _id: 1 })
       .skip(skipAmount)
       .limit(pageSize)
       .populate("tags", "_id name")
@@ -324,7 +225,7 @@ export async function getUserAnswers(params: GetUserStatsParams) {
     const totalAnswers = await Answer.countDocuments({ author: userId });
 
     const userAnswers = await Answer.find({ author: userId })
-      .sort({ upvotes: -1 })
+      .sort({ upvoteCount: -1, _id: 1 })
       .skip(skipAmount)
       .limit(pageSize)
       .populate({

@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import { auth } from "@clerk/nextjs/server";
 import { getQuestionById } from "@/lib/data/question";
 import { ParamsProps } from "@/types";
@@ -10,6 +11,7 @@ const Page = async (props: ParamsProps) => {
   if (!userId) return null;
 
   const result = await getQuestionById({ questionId: params.id });
+  if (!result) notFound();
 
   if (userId !== result.author.clerkId) {
     return (

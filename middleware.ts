@@ -2,7 +2,7 @@ import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 
 const isPublic = createRouteMatcher([
-  "/", "/sign-in(.*)", "/sign-up(.*)", "/api/webhook", "/question/:id",
+  "/", "/sign-in(.*)", "/sign-up(.*)", "/api/webhook", "/api/question-view", "/question/:id",
   "/tags", "/tags/:id", "/community", "/jobs",
 ]);
 

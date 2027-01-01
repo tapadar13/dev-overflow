@@ -1,6 +1,8 @@
+import { notFound } from "next/navigation";
+import { viewerVotes } from "@/lib/data/votes";
 import { avatarSource } from "@/lib/images";
 import Image from "next/image";
-import Link from "next/link";
+import AuthorLink from "@/components/shared/AuthorLink";
 
 import { Metric } from "@/components/shared/Generic";
 import RenderTag from "@/components/shared/RenderTag";
@@ -27,13 +29,16 @@ const Page = async (props: URLProps) => {
   }
 
   const result = await getQuestionById({ questionId: params.id });
+  if (!result) notFound();
+
+  const directions = await viewerVotes("question", [params.id], mongoUser?._id);
 
   return (
     <>
       <div className="flex-start w-full flex-col">
         <div className="flex w-full flex-col-reverse justify-between gap-5 sm:flex-row sm:items-center sm:gap-2">
-          <Link
-            href={`/profile/${result.author.clerkId}`}
+          <AuthorLink
+            clerkId={result.author.clerkId}
             className="flex items-center justify-start gap-1"
           >
             <Image
@@ -46,16 +51,16 @@ const Page = async (props: URLProps) => {
             <p className="paragraph-semibold text-dark300_light700">
               {result.author.name}
             </p>
-          </Link>
+          </AuthorLink>
           <div className="flex justify-end">
             <Votes
               type="Question"
               itemId={JSON.stringify(result._id)}
               isSignedIn={Boolean(clerkId)}
-              upvotes={result.upvotes.length}
-              hasupVoted={result.upvotes.includes(mongoUser?._id)}
-              downvotes={result.downvotes.length}
-              hasdownVoted={result.downvotes.includes(mongoUser?._id)}
+              upvotes={result.upvoteCount}
+              hasupVoted={directions.get(String(result._id)) === 1}
+              downvotes={result.downvoteCount}
+              hasdownVoted={directions.get(String(result._id)) === -1}
               hasSaved={mongoUser?.saved.includes(result._id)}
             />
           </div>

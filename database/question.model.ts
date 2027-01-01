@@ -1,3 +1,4 @@
+import { visiblePosts } from "./visible-posts";
 import { Schema, models, model, Document } from "mongoose";
 
 export interface IQuestion extends Document {
@@ -5,8 +6,8 @@ export interface IQuestion extends Document {
   content: string;
   tags: Schema.Types.ObjectId[];
   views: number;
-  upvotes: Schema.Types.ObjectId[];
-  downvotes: Schema.Types.ObjectId[];
+  upvoteCount: number;
+  downvoteCount: number;
   author: Schema.Types.ObjectId;
   answers: Schema.Types.ObjectId[];
   createdAt: Date;
@@ -31,18 +32,8 @@ const QuestionSchema = new Schema({
     type: Number,
     default: 0,
   },
-  upvotes: [
-    {
-      type: Schema.Types.ObjectId,
-      ref: "User",
-    },
-  ],
-  downvotes: [
-    {
-      type: Schema.Types.ObjectId,
-      ref: "User",
-    },
-  ],
+  upvoteCount: { type: Number, default: 0 },
+  downvoteCount: { type: Number, default: 0 },
   author: {
     type: Schema.Types.ObjectId,
     ref: "User",
@@ -59,6 +50,12 @@ const QuestionSchema = new Schema({
     default: Date.now,
   },
 });
+
+QuestionSchema.plugin(visiblePosts);
+QuestionSchema.index({ author: 1, createdAt: -1 });
+QuestionSchema.index({ tags: 1, createdAt: -1 });
+QuestionSchema.index({ createdAt: -1 });
+QuestionSchema.index({ views: -1, upvoteCount: -1, _id: 1 });
 
 const Question = models.Question || model("Question", QuestionSchema);
 

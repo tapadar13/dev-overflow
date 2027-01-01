@@ -38,11 +38,23 @@ const Votes = ({
   const router = useRouter();
 
   useEffect(() => {
-    if (type !== "Question" || !isSignedIn) return;
-
-    viewQuestion({ questionId: JSON.parse(itemId) })
-      .then(() => router.refresh())
-      .catch(console.error);
+    if (type !== "Question") return;
+    const questionId = JSON.parse(itemId);
+    async function countView() {
+      if (isSignedIn) return viewQuestion({ questionId });
+      let session = sessionStorage.getItem("dev-overflow-viewer");
+      if (!session) {
+        session = crypto.randomUUID();
+        sessionStorage.setItem("dev-overflow-viewer", session);
+      }
+      const response = await fetch("/api/question-view", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ questionId, session }),
+      });
+      return response.ok && response.status !== 204 && (await response.json()).counted;
+    }
+    countView().then((counted) => { if (counted) router.refresh(); }).catch(console.error);
   }, [itemId, isSignedIn, router, type]);
 
   const showActionError = () => toast({

@@ -1,5 +1,6 @@
 "use server";
 
+import mongoose from "mongoose";
 import { applyVote } from "../votes";
 import * as input from "../action-schemas";
 import { limitRequest } from "../limits";
@@ -18,38 +19,22 @@ export async function createAnswer(params: CreateAnswerParams) {
   try {
     const { content, question, path } = input.createAnswer.parse(params);
 
-    // Create the answer
-    const newAnswer = await Answer.create({
-      content,
-      author,
-      question,
+    await mongoose.connection.transaction(async (session) => {
+      const answer = new Answer({ content, author, question });
+      const parent = await Question.findByIdAndUpdate(question,
+        { $push: { answers: answer._id } }, { new: true, session });
+      if (!parent) throw new Error("Question unavailable");
+      await answer.save({ session });
+      await Interaction.create([{
+        user: author, action: "answer", question, answer: answer._id, tags: parent.tags,
+      }], { session });
+      await User.updateOne({ _id: author }, { $inc: { reputation: 10 } }, { session });
     });
-
-    // Add the answer to the question's answers array
-    const updatedQuestion = await Question.findByIdAndUpdate(
-      question,
-      {
-        $push: { answers: newAnswer._id },
-      },
-      { new: true }
-    );
-
-    // Create an Interaction record for the user's answer action
-    await Interaction.create({
-      user: author,
-      action: "answer",
-      question,
-      answer: newAnswer._id,
-      tags: updatedQuestion.tags,
-    });
-
-    // Increment author's reputation by +10 for creating an answer
-    await User.findByIdAndUpdate(author, { $inc: { reputation: 10 } });
 
     revalidatePath(path);
   } catch (error) {
     console.error("Error creating answer:", error);
-    return null;
+    throw error;
   }
 }
 
@@ -75,21 +60,13 @@ export async function deleteAnswer(params: DeleteAnswerParams) {
   try {
     const { answerId, path } = input.answerTarget.parse(params);
 
-    // Find the answer to be deleted
-    const answer = await Answer.findOneAndDelete({ _id: answerId, author });
-
-    if (!answer) {
-      throw new Error("Answer not found");
-    }
-
-    // Remove the answer reference from its question
-    await Question.updateMany(
-      { _id: answer.question },
-      { $pull: { answers: answerId } }
-    );
-
-    // Delete interactions related to the answer
-    await Interaction.deleteMany({ answer: answerId });
+    await mongoose.connection.transaction(async (session) => {
+      const answer = await Answer.findOneAndUpdate(
+        { _id: answerId, author }, { $set: { deletedAt: new Date() } }, { session }
+      );
+      if (!answer) throw new Error("Answer unavailable");
+      await Question.updateOne({ _id: answer.question }, { $pull: { answers: answer._id } }, { session });
+    });
 
     revalidatePath(path);
   } catch (error) {

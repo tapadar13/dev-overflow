@@ -29,12 +29,6 @@ export interface SearchParams {
   type?: string | null;
 }
 
-export interface RecommendedParams {
-  page?: number;
-  pageSize?: number;
-  searchQuery?: string;
-}
-
 export interface ViewQuestionParams {
   questionId: string;
 }
@@ -140,10 +134,6 @@ export interface GetUserStatsParams {
   userId: string;
   page?: number;
   pageSize?: number;
-}
-
-export interface DeleteUserParams {
-  clerkId: string;
 }
 
 export interface UpdateProfileParams {

@@ -72,7 +72,7 @@ const QuestionCard = ({
           alt="user avatar"
           value={author.name}
           title={` • asked ${getTimeStamp(createdAt)}`}
-          href={`/profile/${author.clerkId}`}
+          href={author.clerkId.startsWith("deleted-") ? undefined : `/profile/${author.clerkId}`}
           textStyles="body-medium text-dark400_light700"
           isAuthor
         />
