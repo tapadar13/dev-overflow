@@ -1,3 +1,6 @@
+import Follow from "@/components/shared/Follow";
+import { auth } from "@clerk/nextjs/server";
+import { getUserById } from "@/lib/data/user";
 import Filter from "@/components/shared/Filter";
 import NoResult from "@/components/shared/NoResult";
 import Pagination from "@/components/shared/Pagination";
@@ -13,6 +16,8 @@ export const metadata: Metadata = {
 };
 
 const Page = async (props: SearchParamsProps) => {
+  const { userId } = await auth();
+  const viewer = userId ? await getUserById({ userId }) : null;
   const searchParams = await props.searchParams;
   const result = await getAllTags({
     searchQuery: searchParams.q,
@@ -41,26 +46,15 @@ const Page = async (props: SearchParamsProps) => {
       <section className="mt-12 flex flex-wrap gap-4">
         {result.tags.length > 0 ? (
           result.tags.map((tag) => (
-            <Link
-              href={`/tags/${tag._id}`}
-              key={tag._id}
-              className="shadow-light100_darknone"
-            >
-              <article className="background-light900_dark200 light-border flex w-full flex-col rounded-2xl border px-8 py-10 sm:w-[260px]">
-                <div className="background-light800_dark400 w-fit rounded-sm px-5 py-1.5">
-                  <p className="paragraph-semibold text-dark300_light900">
-                    {tag.name}
-                  </p>
-                </div>
-
-                <p className="small-medium text-dark400_light500 mt-3.5">
-                  <span className="body-semibold primary-text-gradient mr-2.5">
-                    {tag.questions.length}+
-                  </span>
-                  Questions
-                </p>
-              </article>
-            </Link>
+            <article key={String(tag._id)} className="background-light900_dark200 light-border text-dark400_light700 flex w-full flex-col rounded-xl border p-6 sm:w-[260px]">
+              <Link href={`/tags/${tag._id}`} className="paragraph-semibold text-dark300_light900">{tag.name}</Link>
+              <p className="my-3 flex-1 text-sm">{tag.description || `Questions about using and troubleshooting ${tag.name}.`}</p>
+              <div className="flex items-center justify-between text-sm">
+                <span>{tag.questions.length} {tag.questions.length === 1 ? "question" : "questions"}</span>
+                <Follow kind="tag" target={String(tag._id)}
+                  following={viewer ? (tag.followers ?? []).some((id: unknown) => String(id) === String(viewer._id)) : null} />
+              </div>
+            </article>
           ))
         ) : (
           <NoResult
