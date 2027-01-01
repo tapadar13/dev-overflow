@@ -1,3 +1,4 @@
+import Follow from "@/components/shared/Follow";
 import Comments from "@/components/shared/Comments";
 import History from "@/components/shared/History";
 import { notFound } from "next/navigation";
@@ -110,6 +111,10 @@ const Page = async (props: URLProps) => {
         ))}
       </div>
 
+      <div className="flex items-center gap-5">
+        <Follow kind="question" target={String(result._id)}
+          following={mongoUser ? result.followers.includes(mongoUser._id) : null} />
+      </div>
       <AllAnswers
         canAccept={clerkId === result.author.clerkId}
         questionId={result._id}
