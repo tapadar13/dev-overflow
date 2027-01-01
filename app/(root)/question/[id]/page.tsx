@@ -1,3 +1,4 @@
+import Comments from "@/components/shared/Comments";
 import History from "@/components/shared/History";
 import { notFound } from "next/navigation";
 import { viewerVotes } from "@/lib/data/votes";
@@ -97,6 +98,7 @@ const Page = async (props: URLProps) => {
       </div>
       <ParseHTML data={result.content} />
             <History kind="question" post={String(result._id)} />
+            <Comments kind="question" post={String(result._id)} viewer={mongoUser?._id?.toString()} />
       <div className="mt-8 flex flex-wrap gap-2">
         {result.tags.map((tag: ITag) => (
           <RenderTag
