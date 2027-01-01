@@ -107,6 +107,7 @@ const Page = async (props: URLProps) => {
       </div>
 
       <AllAnswers
+        canAccept={clerkId === result.author.clerkId}
         questionId={result._id}
         viewerId={mongoUser?._id}
         isSignedIn={Boolean(clerkId)}

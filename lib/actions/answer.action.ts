@@ -65,6 +65,8 @@ export async function deleteAnswer(params: DeleteAnswerParams) {
         { _id: answerId, author }, { $set: { deletedAt: new Date() } }, { session }
       );
       if (!answer) throw new Error("Answer unavailable");
+      await Question.updateOne({ _id: answer.question, acceptedAnswer: answer._id },
+        { $unset: { acceptedAnswer: 1 } }, { session });
       await Question.updateOne({ _id: answer.question }, { $pull: { answers: answer._id } }, { session });
     });
 
@@ -73,4 +75,18 @@ export async function deleteAnswer(params: DeleteAnswerParams) {
     console.error("Error deleting answer:", error);
     throw error;
   }
+}
+
+export async function chooseAnswer(data: { answerId: string; path: string; remove: boolean }) {
+  const { _id: author } = await requireMongoUser();
+  await limitRequest("accept", String(author), 15, 75);
+  const { answerId, path, remove } = input.answerVote.parse(data);
+  await mongoose.connection.transaction(async (session) => {
+    const answer = await Answer.findById(answerId).session(session).orFail();
+    await Question.findOneAndUpdate({
+      _id: answer.question, author, answers: answer._id,
+      ...(remove && { acceptedAnswer: answer._id }),
+    }, { $set: { acceptedAnswer: remove ? null : answer._id } }, { session }).orFail();
+  });
+  revalidatePath(path);
 }

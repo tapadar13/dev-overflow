@@ -85,12 +85,12 @@ The migration preserves existing reputation and cumulative views. New visits cou
 ### Phase 3: Core Q&A features
 Done when: The site does what people expect a Q&A site to do.
 
-- [ ] **3.1 Accepted answer.** The asker marks one answer as accepted. Show it on the question and on list cards.
+- [x] **3.1 Accepted answer.** The asker marks one answer as accepted. Show it on the question and on list cards.
 - [ ] **3.2 Comments.** Short comments under questions and under answers.
 - [ ] **3.3 Edit answers, with history.** Answers cannot be edited today. Keep an edit history for questions and answers.
 - [ ] **3.4 Markdown editor.** Replace TinyMCE with a Markdown editor that has preview and image upload. (`components/forms/*`)
 - [ ] **3.5 Drafts.** Save what the person is writing automatically.
-- [ ] **3.6 Net score.** Show one score (up minus down) in place of two separate counts. (`components/shared/Votes.tsx`)
+- [x] **3.6 Net score.** Show one score (up minus down) in place of two separate counts. (`components/shared/Votes.tsx`)
 - [ ] **3.7 Tag descriptions, following and synonyms.** Tag cards are empty today. Let people follow tags and merge duplicates such as js and javascript.
 - [ ] **3.8 Readable URLs.** Put the question title in the link.
 - [ ] **3.9 Share and follow a question.** Copy-link button, and follow to be notified of new answers.
