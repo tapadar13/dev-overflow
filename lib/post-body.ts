@@ -5,7 +5,7 @@ import { renderMarkdown } from "./markdown";
 
 export function postBody(markdown: string) {
   const content = cleanPost(renderMarkdown(markdown));
-  if (!content.trim()) throw new Error("Empty post");
+  if (!content.replace(/<[^>]+>/g, "").trim() && !content.includes("<img ")) throw new Error("Empty post");
   return { content, markdown };
 }
 
