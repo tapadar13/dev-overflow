@@ -1,3 +1,4 @@
+import History from "@/components/shared/History";
 import Accept from "./Accept";
 import { viewerVotes } from "@/lib/data/votes";
 import { avatarSource } from "@/lib/images";
@@ -89,6 +90,7 @@ const AllAnswers = async ({
             </div>
 
             <ParseHTML data={answer.content} />
+            <History kind="answer" post={String(answer._id)} />
           </article>
         ))}
       </div>
