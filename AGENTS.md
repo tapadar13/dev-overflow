@@ -85,7 +85,7 @@ The migration preserves existing reputation and cumulative views. New visits cou
 ### Phase 3: Core Q&A features
 Done when: The site does what people expect a Q&A site to do.
 
-- [ ] **3.1 Accepted answer.** The asker marks one answer as accepted. Show it on the question and on list cards.
+- [x] **3.1 Accepted answer.** The asker marks one answer as accepted. Show it on the question and on list cards.
 - [ ] **3.2 Comments.** Short comments under questions and under answers.
 - [ ] **3.3 Edit answers, with history.** Answers cannot be edited today. Keep an edit history for questions and answers.
 - [ ] **3.4 Markdown editor.** Replace TinyMCE with a Markdown editor that has preview and image upload. (`components/forms/*`)

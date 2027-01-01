@@ -38,7 +38,7 @@ export default async function Page(props: URLProps) {
               author={item.author}
               upvotes={item.upvoteCount}
               views={item.views}
-              answers={item.answers}
+              accepted={Boolean(item.acceptedAnswer)} answers={item.answers}
               createdAt={item.createdAt}
             />
           ))
