@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useRef, useState } from "react";
-import { Editor } from "@tinymce/tinymce-react";
+import React, { useState } from "react";
+import MarkdownEditor from "./MarkdownEditor";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
@@ -19,7 +19,6 @@ import { QuestionsSchema } from "@/lib/validations";
 import { Badge } from "../ui/badge";
 import { z } from "zod";
 import Image from "next/image";
-import { useTheme } from "@/context/ThemeProvider";
 import { createQuestion, editQuestion } from "@/lib/actions/question.action";
 import { useRouter, usePathname } from "next/navigation";
 import { toast } from "../ui/use-toast";
@@ -30,10 +29,8 @@ interface Props {
 }
 
 const Question = ({ type, questionDetails }: Props) => {
-  const editorRef = useRef(null);
   const router = useRouter();
   const pathname = usePathname();
-  const { mode } = useTheme();
   const [submitting, setSubmitting] = useState(false);
 
   const parsedQuestionDetails =
@@ -161,7 +158,6 @@ const Question = ({ type, questionDetails }: Props) => {
           )}
         />
         <FormField
-          key={mode}
           control={form.control}
           name="explanation"
           render={({ field }) => (
@@ -171,45 +167,7 @@ const Question = ({ type, questionDetails }: Props) => {
                 <span className="text-primary-500">*</span>
               </FormLabel>
               <FormControl className="mt-3.5">
-                <Editor
-                  apiKey={process.env.NEXT_PUBLIC_TINY_EDITOR_API_KEY}
-                  onInit={(evt, editor) => {
-                    // @ts-ignore
-                    editorRef.current = editor;
-                  }}
-                  onBlur={field.onBlur}
-                  onEditorChange={(content) => field.onChange(content)}
-                  initialValue={parsedQuestionDetails?.content || ""}
-                  init={{
-                    height: 350,
-                    menubar: false,
-                    skin: mode === "dark" ? "oxide-dark" : "oxide",
-                    content_css: mode === "dark" ? "dark" : "light",
-                    plugins: [
-                      "advlist",
-                      "autolink",
-                      "lists",
-                      "link",
-                      "image",
-                      "charmap",
-                      "preview",
-                      "anchor",
-                      "searchreplace",
-                      "visualblocks",
-                      "codesample",
-                      "fullscreen",
-                      "insertdatetime",
-                      "media",
-                      "table",
-                    ],
-                    toolbar:
-                      "undo redo | " +
-                      "codesample | bold italic forecolor | alignleft aligncenter | " +
-                      "alignright alignjustify | bullist numlist",
-                    content_style:
-                      "body { font-family: Inter; font-size:16px;}",
-                  }}
-                />
+                <MarkdownEditor value={field.value} onChange={field.onChange} />
               </FormControl>
               <FormDescription className="body-regular mt-2.5 text-light-500">
                 Introduce the problem and expand on what you put in the title.
