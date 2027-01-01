@@ -30,10 +30,10 @@ const Page = async (props: URLProps) => {
     mongoUser = await getUserById({ userId: clerkId });
   }
 
-  const result = await getQuestionById({ questionId: params.id });
+  const result = await getQuestionById({ questionId: params.id.split("-")[0] });
   if (!result) notFound();
 
-  const directions = await viewerVotes("question", [params.id], mongoUser?._id);
+  const directions = await viewerVotes("question", [String(result._id)], mongoUser?._id);
 
   return (
     <>
