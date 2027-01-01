@@ -1,3 +1,4 @@
+import { questionUrl } from "@/lib/question-url";
 import Link from "next/link";
 import Image from "next/image";
 import RenderTag from "./RenderTag";
@@ -15,7 +16,7 @@ const RightSidebar = async () => {
         <div className="mt-7 flex w-full flex-col gap-[30px]">
           {hotQuestions.map((question) => (
             <Link
-              href={`/question/${question._id}`}
+              href={questionUrl(question._id, question.title)}
               key={question._id}
               className="flex cursor-pointer items-center justify-between gap-7"
             >

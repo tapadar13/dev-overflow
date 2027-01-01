@@ -1,3 +1,6 @@
+import Share from "@/components/shared/Share";
+import { questionUrl } from "@/lib/question-url";
+import Follow from "@/components/shared/Follow";
 import Comments from "@/components/shared/Comments";
 import History from "@/components/shared/History";
 import { notFound } from "next/navigation";
@@ -30,10 +33,10 @@ const Page = async (props: URLProps) => {
     mongoUser = await getUserById({ userId: clerkId });
   }
 
-  const result = await getQuestionById({ questionId: params.id });
+  const result = await getQuestionById({ questionId: params.id.split("-")[0] });
   if (!result) notFound();
 
-  const directions = await viewerVotes("question", [params.id], mongoUser?._id);
+  const directions = await viewerVotes("question", [String(result._id)], mongoUser?._id);
 
   return (
     <>
@@ -110,6 +113,11 @@ const Page = async (props: URLProps) => {
         ))}
       </div>
 
+      <div className="flex items-center gap-5">
+        <Share path={questionUrl(String(result._id), result.title)} />
+        <Follow kind="question" target={String(result._id)}
+          following={mongoUser ? result.followers.includes(mongoUser._id) : null} />
+      </div>
       <AllAnswers
         canAccept={clerkId === result.author.clerkId}
         questionId={result._id}
