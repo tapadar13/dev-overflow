@@ -1,3 +1,5 @@
+import Share from "@/components/shared/Share";
+import { questionUrl } from "@/lib/question-url";
 import Follow from "@/components/shared/Follow";
 import Comments from "@/components/shared/Comments";
 import History from "@/components/shared/History";
@@ -112,6 +114,7 @@ const Page = async (props: URLProps) => {
       </div>
 
       <div className="flex items-center gap-5">
+        <Share path={questionUrl(String(result._id), result.title)} />
         <Follow kind="question" target={String(result._id)}
           following={mongoUser ? result.followers.includes(mongoUser._id) : null} />
       </div>

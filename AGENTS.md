@@ -93,7 +93,7 @@ Done when: The site does what people expect a Q&A site to do.
 - [x] **3.6 Net score.** Show one score (up minus down) in place of two separate counts. (`components/shared/Votes.tsx`)
 - [ ] **3.7 Tag descriptions, following and synonyms.** Tag cards are empty today. Let people follow tags and merge duplicates such as js and javascript.
 - [x] **3.8 Readable URLs.** Put the question title in the link.
-- [ ] **3.9 Share and follow a question.** Copy-link button, and follow to be notified of new answers.
+- [x] **3.9 Share and follow a question.** Copy-link button, and follow to be notified of new answers.
 
 ### Phase 4: Trust and moderation
 Done when: Bad content can be reported and removed without touching the database by hand.
