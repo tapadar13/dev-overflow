@@ -40,6 +40,7 @@ const QuestionSchema = new Schema({
     ref: "User",
     required: true,
   },
+  followers: [{ type: Schema.Types.ObjectId, ref: "User" }],
   acceptedAnswer: { type: Schema.Types.ObjectId, ref: "Answer", default: null },
   answers: [
     {
