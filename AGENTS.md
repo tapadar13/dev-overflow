@@ -86,7 +86,7 @@ The migration preserves existing reputation and cumulative views. New visits cou
 Done when: The site does what people expect a Q&A site to do.
 
 - [x] **3.1 Accepted answer.** The asker marks one answer as accepted. Show it on the question and on list cards.
-- [ ] **3.2 Comments.** Short comments under questions and under answers.
+- [x] **3.2 Comments.** Short comments under questions and under answers.
 - [x] **3.3 Edit answers, with history.** Answers cannot be edited today. Keep an edit history for questions and answers.
 - [x] **3.4 Markdown editor.** Replace TinyMCE with a Markdown editor that has preview and image upload. (`components/forms/*`)
 - [x] **3.5 Drafts.** Save what the person is writing automatically.
