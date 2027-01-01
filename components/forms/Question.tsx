@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useDraft } from "./useDraft";
 import MarkdownEditor from "./MarkdownEditor";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -48,7 +49,7 @@ const Question = ({ type, questionDetails }: Props) => {
     },
   });
 
-  // 2. Define a submit handler.
+  const clearDraft = useDraft(form, "question:" + (parsedQuestionDetails?._id || "new"));
   async function onSubmit(values: z.infer<typeof QuestionsSchema>) {
     setSubmitting(true);
 
@@ -66,6 +67,7 @@ const Question = ({ type, questionDetails }: Props) => {
           description: "Your question has been successfully edited.",
         });
 
+        clearDraft();
         router.push(`/question/${parsedQuestionDetails._id}`);
       } else {
         // make an async call to API - create a question
@@ -83,6 +85,7 @@ const Question = ({ type, questionDetails }: Props) => {
         });
 
         // navigate to home page
+        clearDraft();
         router.push("/");
       }
     } catch (error) {

@@ -4,6 +4,7 @@ import { z } from "zod";
 import Image from "next/image";
 import { useForm } from "react-hook-form";
 import { usePathname } from "next/navigation";
+import { useDraft } from "./useDraft";
 import MarkdownEditor from "./MarkdownEditor";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React, { useState } from "react";
@@ -39,6 +40,8 @@ const Answer = ({ question, questionId, isSignedIn }: Props) => {
     },
   });
 
+  const clearDraft = useDraft(form, "answer:" + questionId);
+
   const handleCreateAnswer = async (values: z.infer<typeof AnswerSchema>) => {
     if (!isSignedIn)
       return toast({
@@ -55,6 +58,7 @@ const Answer = ({ question, questionId, isSignedIn }: Props) => {
       });
 
       form.reset();
+      clearDraft();
 
       toast({
         title: "Answer Posted",
