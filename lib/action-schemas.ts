@@ -1,6 +1,6 @@
 
 import { z } from "zod";
-import { AnswerSchema, ProfileSchema, QuestionsSchema } from "./validations";
+import { ProfileSchema, QuestionsSchema } from "./validations";
 
 export const id = z.string().regex(/^[a-f0-9]{24}$/i);
 const path = z.string().max(512).regex(/^\/(?!\/)[a-z0-9/_-]*$/i);
@@ -8,10 +8,10 @@ export const questionTarget = z.object({ questionId: id, path });
 export const answerTarget = z.object({ answerId: id, path });
 export const questionVote = questionTarget.extend({ remove: z.boolean() });
 export const answerVote = answerTarget.extend({ remove: z.boolean() });
-const fields = { title: QuestionsSchema.shape.title, content: QuestionsSchema.shape.explanation.max(100000), path };
+const fields = { title: QuestionsSchema.shape.title, content: z.string().trim().min(100).max(100000), path };
 export const createQuestion = z.object({ ...fields, tags: QuestionsSchema.shape.tags });
 export const editQuestion = z.object({ ...fields, questionId: id });
-export const createAnswer = z.object({ question: id, content: AnswerSchema.shape.answer.max(100000), path });
+export const createAnswer = z.object({ question: id, content: z.string().trim().min(100).max(100000), path });
 export const profile = z.object({ updateData: ProfileSchema, path });
 export const listing = z.object({
   searchQuery: z.string().max(128).optional(),

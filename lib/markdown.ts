@@ -1,7 +1,7 @@
 import MarkdownIt from "markdown-it";
 
 const parser = new MarkdownIt({ html: false, breaks: true });
-const isSafe = parser.validateLink;
+const isSafe = parser.validateLink.bind(parser);
 parser.validateLink = (url) => isSafe(url) && !url.startsWith("//");
 parser.renderer.rules.image = (tokens, index) => {
   const token = tokens[index];
