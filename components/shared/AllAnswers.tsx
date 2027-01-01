@@ -1,3 +1,5 @@
+import EditAnswer from "../forms/EditAnswer";
+import { editSource } from "@/lib/post-body";
 import History from "@/components/shared/History";
 import Accept from "./Accept";
 import { viewerVotes } from "@/lib/data/votes";
@@ -90,6 +92,8 @@ const AllAnswers = async ({
             </div>
 
             <ParseHTML data={answer.content} />
+            {viewerId && String(viewerId) === String(answer.author._id) &&
+              <EditAnswer answerId={String(answer._id)} source={editSource(answer)} />}
             <History kind="answer" post={String(answer._id)} />
           </article>
         ))}
