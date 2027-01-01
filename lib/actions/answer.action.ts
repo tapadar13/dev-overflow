@@ -76,3 +76,17 @@ export async function deleteAnswer(params: DeleteAnswerParams) {
     throw error;
   }
 }
+
+export async function chooseAnswer(data: { answerId: string; path: string; remove: boolean }) {
+  const { _id: author } = await requireMongoUser();
+  await limitRequest("accept", String(author), 15, 75);
+  const { answerId, path, remove } = input.answerVote.parse(data);
+  await mongoose.connection.transaction(async (session) => {
+    const answer = await Answer.findById(answerId).session(session).orFail();
+    await Question.findOneAndUpdate({
+      _id: answer.question, author, answers: answer._id,
+      ...(remove && { acceptedAnswer: answer._id }),
+    }, { $set: { acceptedAnswer: remove ? null : answer._id } }, { session }).orFail();
+  });
+  revalidatePath(path);
+}
