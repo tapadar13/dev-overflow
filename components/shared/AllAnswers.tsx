@@ -1,3 +1,4 @@
+import Accept from "./Accept";
 import { viewerVotes } from "@/lib/data/votes";
 import { avatarSource } from "@/lib/images";
 import AuthorLink from "@/components/shared/AuthorLink";
@@ -14,6 +15,7 @@ import Pagination from "./Pagination";
 interface Props {
   questionId: string;
   isSignedIn: boolean;
+  canAccept: boolean;
   viewerId: string;
   totalAnswers: number;
   page?: string | undefined;
@@ -23,6 +25,7 @@ interface Props {
 const AllAnswers = async ({
   questionId,
   viewerId,
+  canAccept,
   isSignedIn,
   totalAnswers,
   page,
@@ -46,7 +49,7 @@ const AllAnswers = async ({
 
       <div>
         {result.answers.map((answer) => (
-          <article key={answer._id} className="light-border border-b py-10">
+          <article id={String(answer._id)} key={answer._id} className="light-border border-b py-10">
             <div className="mb-8 flex flex-col-reverse justify-between gap-5 sm:flex-row sm:items-center sm:gap-2">
               <AuthorLink
                 clerkId={answer.author.clerkId}
@@ -71,6 +74,8 @@ const AllAnswers = async ({
                 </div>
               </AuthorLink>
               <div className="flex justify-end">
+                {canAccept ? <Accept answerId={String(answer._id)} accepted={answer.accepted} />
+                  : answer.accepted && <strong className="mr-4 text-green-600">✓ Accepted</strong>}
                 <Votes
                   type="Answer"
                   itemId={JSON.stringify(answer._id)}
